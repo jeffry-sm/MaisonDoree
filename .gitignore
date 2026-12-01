@@ -1,0 +1,14 @@
+
+# Archivos que NetBeans genera al compilar
+/build/
+/dist/
+
+# Configuración personal de NetBeans (rutas de tu computadora)
+/nbproject/private/
+
+# Clases compiladas
+*.class
+
+# Archivos de sistema de Windows
+Thumbs.db
+desktop.ini
