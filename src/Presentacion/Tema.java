@@ -20,6 +20,8 @@ public class Tema {
     public static final Color ACENTO_CLARO  = new Color(233, 201, 122);  //-- #E9C97A Dorado claro: títulos sobre fondo oscuro
     public static final Color FONDO         = new Color(245, 239, 230);  //-- #F5EFE6 Crema: fondo de los paneles
     public static final Color FONDO_ALTERNO = new Color(230, 220, 203);  //-- #E6DCCB Crema oscuro: bordes y filas alternas
+    public static final Color TARJETA       = new Color(251, 248, 243);  //-- #FBF8F3 Blanco hueso: fondo de tarjetas y campos
+    public static final Color BORDE         = new Color(200, 188, 170);  //-- #C8BCAA Arena: borde de los campos de texto
 
     //-- Colores de texto
     public static final Color TEXTO         = new Color(43, 43, 43);     //-- #2B2B2B Gris carbón: texto normal
@@ -34,5 +36,6 @@ public class Tema {
     public static final Font FUENTE_TITULO    = new Font("Segoe UI", Font.BOLD, 22);   //-- Título de cada panel
     public static final Font FUENTE_SUBTITULO = new Font("Segoe UI", Font.BOLD, 15);   //-- Secciones dentro de un panel
     public static final Font FUENTE_NORMAL    = new Font("Segoe UI", Font.PLAIN, 13);  //-- Etiquetas, campos y tablas
+    public static final Font FUENTE_ETIQUETA  = new Font("Segoe UI", Font.BOLD, 13);   //-- Etiquetas encima de los campos
     public static final Font FUENTE_BOTON     = new Font("Segoe UI", Font.BOLD, 13);   //-- Texto de los botones
 }

@@ -1,6 +1,8 @@
 
 package Logica;
 
+import Presentacion.FrmLogin;
+
 /**
  * Clase principal del sistema Maison Dorée.
  * Prepara los archivos, carga los datos y abre el login.
@@ -15,7 +17,9 @@ public class MaisonDoree {
      */
     
     public static void main(String[] args) {
-        // TODO code application logic here
+        //-- Abre la ventana de inicio de sesión
+        FrmLogin login = new FrmLogin();
+        login.setVisible(true);
     }
     
 }
