@@ -116,6 +116,7 @@ public class FrmLogin extends javax.swing.JFrame {
         btnIngresar.setText("Ingresar");
         btnIngresar.setBorderPainted(false);
         btnIngresar.setFocusPainted(false);
+        btnIngresar.addActionListener(this::btnIngresarActionPerformed);
         pnlFormulario.add(btnIngresar, new org.netbeans.lib.awtextra.AbsoluteConstraints(55, 308, 320, 42));
 
         btnSalir.setBackground(Tema.FONDO);
@@ -131,6 +132,12 @@ public class FrmLogin extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnIngresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresarActionPerformed
+        FrmPrincipal principal = new FrmPrincipal();
+        principal.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnIngresarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnIngresar;
