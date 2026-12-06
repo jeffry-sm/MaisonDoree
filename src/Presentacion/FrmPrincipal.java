@@ -1,5 +1,7 @@
 package Presentacion;
 
+import javax.swing.JButton;
+import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 
 /**
@@ -17,6 +19,29 @@ public class FrmPrincipal extends javax.swing.JFrame {
         pnlSubCajas.setVisible(false);          //-- Los submenús inician ocultos
         pnlSubInventario.setVisible(false);
         pnlSubMesas.setVisible(false);
+    }
+    
+    private JButton botonActivo = null;     //-- Botón del menú marcado en este momento
+    
+    //-- Abre el submenú recibido y cierra los demás (uno abierto a la vez)
+    private void mostrarSubmenu(JPanel submenu) {
+        boolean abierto = submenu.isVisible();     //-- ¿Estaba abierto antes del clic?
+        pnlSubCajas.setVisible(false);
+        pnlSubInventario.setVisible(false);
+        pnlSubMesas.setVisible(false);
+        submenu.setVisible(!abierto);              //-- Si estaba cerrado se abre, y al revés
+    }
+    
+    //-- Marca en dorado el botón presionado y actualiza la ubicación del encabezado
+    private void seleccionarOpcion(JButton boton, String ubicacion) {
+        if (botonActivo != null) {                    //-- Desmarca el anterior (si hay)
+            botonActivo.setBackground(Tema.MENU);
+            botonActivo.setForeground(Tema.TEXTO_MENU);
+        }
+        boton.setBackground(Tema.PRINCIPAL);          //-- Marca el nuevo
+        boton.setForeground(Tema.ACENTO);
+        botonActivo = boton;                          //-- Ahora este es el activo
+        lblUbicacion.setText(ubicacion);
     }
 
     /**
@@ -92,15 +117,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnFacturar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/facturar.png"))); // NOI18N
         btnFacturar.setText("Facturar");
         btnFacturar.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnFacturar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnFacturar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnFacturar.setFocusPainted(false);
         btnFacturar.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnFacturar.setIconTextGap(12);
-        btnFacturar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnFacturarActionPerformed(evt);
-            }
-        });
+        btnFacturar.addActionListener(this::btnFacturarActionPerformed);
 
         btnCajas.setBackground(Tema.MENU);
         btnCajas.setFont(Tema.FUENTE_BOTON);
@@ -108,15 +129,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnCajas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/cajas.png"))); // NOI18N
         btnCajas.setText("Cajas  ▸");
         btnCajas.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnCajas.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnCajas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnCajas.setFocusPainted(false);
         btnCajas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnCajas.setIconTextGap(12);
-        btnCajas.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnCajasActionPerformed(evt);
-            }
-        });
+        btnCajas.addActionListener(this::btnCajasActionPerformed);
 
         pnlSubCajas.setBackground(Tema.MENU);
         pnlSubCajas.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -126,14 +143,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnEdicionCajas.setForeground(Tema.TEXTO_MENU);
         btnEdicionCajas.setText("Edición de cajas");
         btnEdicionCajas.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnEdicionCajas.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnEdicionCajas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnEdicionCajas.setFocusPainted(false);
         btnEdicionCajas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnEdicionCajas.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEdicionCajasActionPerformed(evt);
-            }
-        });
+        btnEdicionCajas.addActionListener(this::btnEdicionCajasActionPerformed);
         pnlSubCajas.add(btnEdicionCajas, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 0, 180, 28));
 
         btnAperturaCierre.setBackground(Tema.MENU);
@@ -141,14 +154,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnAperturaCierre.setForeground(Tema.TEXTO_MENU);
         btnAperturaCierre.setText("Apertura y cierre");
         btnAperturaCierre.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnAperturaCierre.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnAperturaCierre.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnAperturaCierre.setFocusPainted(false);
         btnAperturaCierre.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnAperturaCierre.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAperturaCierreActionPerformed(evt);
-            }
-        });
+        btnAperturaCierre.addActionListener(this::btnAperturaCierreActionPerformed);
         pnlSubCajas.add(btnAperturaCierre, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 180, 28));
 
         lblAlmacen.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
@@ -162,15 +171,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnInventario.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/inventario.png"))); // NOI18N
         btnInventario.setText("Inventario  ▸");
         btnInventario.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnInventario.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnInventario.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnInventario.setFocusPainted(false);
         btnInventario.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnInventario.setIconTextGap(12);
-        btnInventario.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnInventarioActionPerformed(evt);
-            }
-        });
+        btnInventario.addActionListener(this::btnInventarioActionPerformed);
 
         pnlSubInventario.setBackground(Tema.MENU);
         pnlSubInventario.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -180,14 +185,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnInsumos.setForeground(Tema.TEXTO_MENU);
         btnInsumos.setText("Insumos");
         btnInsumos.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnInsumos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnInsumos.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnInsumos.setFocusPainted(false);
         btnInsumos.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnInsumos.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnInsumosActionPerformed(evt);
-            }
-        });
+        btnInsumos.addActionListener(this::btnInsumosActionPerformed);
         pnlSubInventario.add(btnInsumos, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 0, 180, 28));
 
         btnIngresos.setBackground(Tema.MENU);
@@ -195,14 +196,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnIngresos.setForeground(Tema.TEXTO_MENU);
         btnIngresos.setText("Ingresos");
         btnIngresos.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnIngresos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnIngresos.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnIngresos.setFocusPainted(false);
         btnIngresos.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnIngresos.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnIngresosActionPerformed(evt);
-            }
-        });
+        btnIngresos.addActionListener(this::btnIngresosActionPerformed);
         pnlSubInventario.add(btnIngresos, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 180, 28));
 
         btnProductos.setBackground(Tema.MENU);
@@ -211,15 +208,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnProductos.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/productos.png"))); // NOI18N
         btnProductos.setText("Productos");
         btnProductos.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnProductos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnProductos.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnProductos.setFocusPainted(false);
         btnProductos.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnProductos.setIconTextGap(12);
-        btnProductos.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnProductosActionPerformed(evt);
-            }
-        });
+        btnProductos.addActionListener(this::btnProductosActionPerformed);
 
         lblRestaurante.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
         lblRestaurante.setForeground(Tema.ACENTO);
@@ -232,15 +225,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnMesas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/mesas.png"))); // NOI18N
         btnMesas.setText("Mesas  ▸");
         btnMesas.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnMesas.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnMesas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnMesas.setFocusPainted(false);
         btnMesas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnMesas.setIconTextGap(12);
-        btnMesas.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnMesasActionPerformed(evt);
-            }
-        });
+        btnMesas.addActionListener(this::btnMesasActionPerformed);
 
         pnlSubMesas.setBackground(Tema.MENU);
         pnlSubMesas.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -250,14 +239,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnSalones.setForeground(Tema.TEXTO_MENU);
         btnSalones.setText("Salones");
         btnSalones.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnSalones.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnSalones.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnSalones.setFocusPainted(false);
         btnSalones.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnSalones.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnSalonesActionPerformed(evt);
-            }
-        });
+        btnSalones.addActionListener(this::btnSalonesActionPerformed);
         pnlSubMesas.add(btnSalones, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 0, 180, 28));
 
         btnRegistroMesas.setBackground(Tema.MENU);
@@ -265,14 +250,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnRegistroMesas.setForeground(Tema.TEXTO_MENU);
         btnRegistroMesas.setText("Registro de mesas");
         btnRegistroMesas.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnRegistroMesas.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnRegistroMesas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnRegistroMesas.setFocusPainted(false);
         btnRegistroMesas.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnRegistroMesas.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRegistroMesasActionPerformed(evt);
-            }
-        });
+        btnRegistroMesas.addActionListener(this::btnRegistroMesasActionPerformed);
         pnlSubMesas.add(btnRegistroMesas, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 180, 28));
 
         btnUbicacion.setBackground(Tema.MENU);
@@ -280,14 +261,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnUbicacion.setForeground(Tema.TEXTO_MENU);
         btnUbicacion.setText("Ubicación");
         btnUbicacion.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        btnUbicacion.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnUbicacion.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnUbicacion.setFocusPainted(false);
         btnUbicacion.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnUbicacion.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnUbicacionActionPerformed(evt);
-            }
-        });
+        btnUbicacion.addActionListener(this::btnUbicacionActionPerformed);
         pnlSubMesas.add(btnUbicacion, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 64, 180, 28));
 
         btnClientes.setBackground(Tema.MENU);
@@ -296,15 +273,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnClientes.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/clientes.png"))); // NOI18N
         btnClientes.setText("Clientes");
         btnClientes.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnClientes.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnClientes.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnClientes.setFocusPainted(false);
         btnClientes.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnClientes.setIconTextGap(12);
-        btnClientes.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnClientesActionPerformed(evt);
-            }
-        });
+        btnClientes.addActionListener(this::btnClientesActionPerformed);
 
         lblAdministracion.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
         lblAdministracion.setForeground(Tema.ACENTO);
@@ -317,15 +290,11 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnUsuarios.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/usuarios.png"))); // NOI18N
         btnUsuarios.setText("Usuarios");
         btnUsuarios.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnUsuarios.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnUsuarios.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnUsuarios.setFocusPainted(false);
         btnUsuarios.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnUsuarios.setIconTextGap(12);
-        btnUsuarios.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnUsuariosActionPerformed(evt);
-            }
-        });
+        btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
 
         btnReportes.setBackground(Tema.MENU);
         btnReportes.setFont(Tema.FUENTE_BOTON);
@@ -333,44 +302,42 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnReportes.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/reportes.png"))); // NOI18N
         btnReportes.setText("Reportes");
         btnReportes.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
-        btnReportes.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnReportes.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnReportes.setFocusPainted(false);
         btnReportes.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnReportes.setIconTextGap(12);
-        btnReportes.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnReportesActionPerformed(evt);
-            }
-        });
+        btnReportes.addActionListener(this::btnReportesActionPerformed);
 
         javax.swing.GroupLayout pnlMenuLayout = new javax.swing.GroupLayout(pnlMenu);
         pnlMenu.setLayout(pnlMenuLayout);
         pnlMenuLayout.setHorizontalGroup(
             pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlMenuLayout.createSequentialGroup()
-                .addGap(10, 10, 10)
                 .addGroup(pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblVentas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnFacturar, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCajas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlSubCajas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblAlmacen, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnInventario, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlSubInventario, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnProductos, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblRestaurante, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnMesas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlSubMesas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblAdministracion, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnReportes, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlMenuLayout.createSequentialGroup()
+                        .addGap(10, 10, 10)
+                        .addGroup(pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblLogo, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblVentas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnFacturar, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnCajas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(pnlSubCajas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblAlmacen, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnInventario, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(pnlSubInventario, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnProductos, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblRestaurante, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnMesas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(pnlSubMesas, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnClientes, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblAdministracion, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnReportes, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(pnlMenuLayout.createSequentialGroup()
+                        .addGap(85, 85, 85)
+                        .addComponent(lblLinea, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(10, 10, 10))
-            .addGroup(pnlMenuLayout.createSequentialGroup()
-                .addGap(85, 85, 85)
-                .addComponent(lblLinea, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlMenuLayout.setVerticalGroup(
             pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -441,13 +408,9 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnCerrarSesion.setForeground(Tema.PRINCIPAL);
         btnCerrarSesion.setText("Cerrar sesión");
         btnCerrarSesion.setBorder(javax.swing.BorderFactory.createLineBorder(Tema.PRINCIPAL));
-        btnCerrarSesion.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnCerrarSesion.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnCerrarSesion.setFocusPainted(false);
-        btnCerrarSesion.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnCerrarSesionActionPerformed(evt);
-            }
-        });
+        btnCerrarSesion.addActionListener(this::btnCerrarSesionActionPerformed);
         pnlEncabezado.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(696, 13, 112, 34));
 
         btnSalir.setBackground(Tema.PELIGRO);
@@ -455,13 +418,9 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnSalir.setForeground(Tema.TARJETA);
         btnSalir.setText("Salir");
         btnSalir.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnSalir.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnSalir.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnSalir.setFocusPainted(false);
-        btnSalir.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnSalirActionPerformed(evt);
-            }
-        });
+        btnSalir.addActionListener(this::btnSalirActionPerformed);
         pnlEncabezado.add(btnSalir, new org.netbeans.lib.awtextra.AbsoluteConstraints(816, 13, 64, 34));
 
         lblLineaEncabezado.setBackground(Tema.BORDE);
@@ -479,63 +438,63 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnFacturarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFacturarActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnFacturar, "Ventas › Facturar");
     }//GEN-LAST:event_btnFacturarActionPerformed
 
     private void btnCajasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCajasActionPerformed
-        //-- Pendiente
+        mostrarSubmenu(pnlSubCajas);
     }//GEN-LAST:event_btnCajasActionPerformed
 
     private void btnEdicionCajasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEdicionCajasActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnEdicionCajas, "Ventas › Cajas › Edición de cajas");
     }//GEN-LAST:event_btnEdicionCajasActionPerformed
 
     private void btnAperturaCierreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAperturaCierreActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnAperturaCierre, "Ventas › Cajas › Apertura y cierre");
     }//GEN-LAST:event_btnAperturaCierreActionPerformed
 
     private void btnInventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInventarioActionPerformed
-        //-- Pendiente
+        mostrarSubmenu(pnlSubInventario);
     }//GEN-LAST:event_btnInventarioActionPerformed
 
     private void btnInsumosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsumosActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnInsumos, "Almacén › Inventario › Insumos");
     }//GEN-LAST:event_btnInsumosActionPerformed
 
     private void btnIngresosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresosActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnIngresos, "Almacén › Inventario › Ingresos");
     }//GEN-LAST:event_btnIngresosActionPerformed
 
     private void btnProductosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProductosActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnProductos, "Almacén › Productos");
     }//GEN-LAST:event_btnProductosActionPerformed
 
     private void btnMesasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMesasActionPerformed
-        //-- Pendiente
+        mostrarSubmenu(pnlSubMesas);
     }//GEN-LAST:event_btnMesasActionPerformed
 
     private void btnSalonesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalonesActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnSalones, "Restaurante › Mesas › Salones");
     }//GEN-LAST:event_btnSalonesActionPerformed
 
     private void btnRegistroMesasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistroMesasActionPerformed
-        //-- Pendiente
+         seleccionarOpcion(btnRegistroMesas, "Restaurante  ›  Mesas  ›  Registro de mesas");
     }//GEN-LAST:event_btnRegistroMesasActionPerformed
 
     private void btnUbicacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbicacionActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnUbicacion, "Restaurante › Mesas › Ubicación");
     }//GEN-LAST:event_btnUbicacionActionPerformed
 
     private void btnClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClientesActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnClientes, "Restaurante › Clientes");
     }//GEN-LAST:event_btnClientesActionPerformed
 
     private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnUsuarios, "Administración › Usuarios");
     }//GEN-LAST:event_btnUsuariosActionPerformed
 
     private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
-        //-- Pendiente
+        seleccionarOpcion(btnReportes, "Administración › Reportes");
     }//GEN-LAST:event_btnReportesActionPerformed
 
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
