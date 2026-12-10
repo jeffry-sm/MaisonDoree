@@ -1,5 +1,9 @@
 package Presentacion;
 
+import Datos.ObjUsuario;
+import Logica.Metodos;
+import javax.swing.JOptionPane;
+
 /**
  * Ventana de inicio de sesión del sistema Maison Dorée.
  * A la izquierda muestra la identidad del restaurante y a la derecha
@@ -8,6 +12,8 @@ package Presentacion;
  * @author Jeffry SM
  */
 public class FrmLogin extends javax.swing.JFrame {
+    
+    Metodos misMetodos = new Metodos();
 
     //-- Constructor
     public FrmLogin() {
@@ -125,6 +131,7 @@ public class FrmLogin extends javax.swing.JFrame {
         btnSalir.setText("Salir");
         btnSalir.setBorder(javax.swing.BorderFactory.createLineBorder(Tema.BORDE));
         btnSalir.setFocusPainted(false);
+        btnSalir.addActionListener(this::btnSalirActionPerformed);
         pnlFormulario.add(btnSalir, new org.netbeans.lib.awtextra.AbsoluteConstraints(55, 360, 320, 36));
 
         getContentPane().add(pnlFormulario, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 0, 430, 460));
@@ -134,10 +141,33 @@ public class FrmLogin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnIngresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresarActionPerformed
-        FrmPrincipal principal = new FrmPrincipal();
-        principal.setVisible(true);
-        this.dispose();
+        String usuario = txtUsuario.getText().trim();
+        String clave = new String(txtClave.getPassword());
+
+        if (usuario.equals("") || clave.equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite usuario y contraseña",
+                    "Iniciar sesión", JOptionPane.WARNING_MESSAGE);
+        } else {
+            ObjUsuario usr = misMetodos.buscarLogin(usuario, clave);
+
+            if (usr == null) {
+                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos",
+                        "Iniciar sesión", JOptionPane.ERROR_MESSAGE);
+                txtClave.setText("");                   //-- Borra la clave para reintentar
+            } else if (usr.getEstado() == 1) {
+                JOptionPane.showMessageDialog(this, "Este usuario está inactivo.\nConsulte al administrador.",
+                        "Iniciar sesión", JOptionPane.WARNING_MESSAGE);
+            } else {
+                FrmPrincipal principal = new FrmPrincipal(usr);   //-- Le pasa el usuario
+                principal.setVisible(true);
+                this.dispose();
+            }
+        }
     }//GEN-LAST:event_btnIngresarActionPerformed
+
+    private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
+        System.exit(0);
+    }//GEN-LAST:event_btnSalirActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnIngresar;

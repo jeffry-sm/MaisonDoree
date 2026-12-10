@@ -3,6 +3,7 @@ package Presentacion;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JOptionPane;
+import Datos.ObjUsuario;
 
 /**
  * Ventana principal del sistema Maison Dorée.
@@ -11,17 +12,23 @@ import javax.swing.JOptionPane;
  *
  * @author Jeffry SM
  */
-public class FrmPrincipal extends javax.swing.JFrame {
 
-    //-- Constructor
-    public FrmPrincipal() {
+public class FrmPrincipal extends javax.swing.JFrame {
+    
+    private JButton botonActivo = null;     //-- Botón del menú marcado en este momento
+    private ObjUsuario usuarioActual;       //-- Usuario que inició sesión
+
+    //-- Constructor: recibe el usuario que inició sesión
+    public FrmPrincipal(ObjUsuario usuario) {
         initComponents();
+        usuarioActual = usuario;
+        lblUsuario.setText(usuario.getNombre() + " " + usuario.getApellidos());
+        lblRol.setText(usuario.getNombreRol());
+
         pnlSubCajas.setVisible(false);          //-- Los submenús inician ocultos
         pnlSubInventario.setVisible(false);
         pnlSubMesas.setVisible(false);
     }
-    
-    private JButton botonActivo = null;     //-- Botón del menú marcado en este momento
     
     //-- Abre el submenú recibido y cierra los demás (uno abierto a la vez)
     private void mostrarSubmenu(JPanel submenu) {
@@ -478,7 +485,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnSalonesActionPerformed
 
     private void btnRegistroMesasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistroMesasActionPerformed
-         seleccionarOpcion(btnRegistroMesas, "Restaurante  ›  Mesas  ›  Registro de mesas");
+         seleccionarOpcion(btnRegistroMesas, "Restaurante › Mesas › Registro de mesas");
     }//GEN-LAST:event_btnRegistroMesasActionPerformed
 
     private void btnUbicacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbicacionActionPerformed
@@ -498,7 +505,13 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnReportesActionPerformed
 
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
-        //-- Pendiente
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿Desea cerrar la sesión?",
+                "Cerrar sesión", JOptionPane.YES_NO_OPTION);
+        if (respuesta == JOptionPane.YES_OPTION) {
+            FrmLogin login = new FrmLogin();
+            login.setVisible(true);
+            this.dispose();
+        }
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
