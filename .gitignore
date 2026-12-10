@@ -12,3 +12,5 @@
 # Archivos de sistema de Windows
 Thumbs.db
 desktop.ini
+
+*.txt
