@@ -1,0 +1,54 @@
+package Datos;
+
+import java.util.ArrayList;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ * Guarda en memoria las listas del sistema y arma las tablas para mostrarlas.
+ *
+ * @author Jeffry SM
+ */
+
+public class Estructuras {
+
+    //-- Listas del sistema
+    static ArrayList<ObjUsuario> listaUsuarios = new ArrayList<>();
+    
+    
+    //------------------------ USUARIOS -------------------------------
+
+    public void agregarUsuario(ObjUsuario miUsuario) {
+        listaUsuarios.add(miUsuario);                  //-- Lo pone al final
+    }
+
+    public void editarUsuario(int indice, ObjUsuario miUsuario) {
+        listaUsuarios.set(indice, miUsuario);          //-- Reemplaza el de esa posición
+    }
+
+    public void quitarUsuario(int indice) {
+        listaUsuarios.remove(indice);                  //-- Lo saca de la lista
+    }
+
+    public ArrayList<ObjUsuario> listarUsuarios() {
+        return new ArrayList<>(listaUsuarios);         //-- Devuelve una COPIA
+    }
+    
+    public DefaultTableModel mostrarUsuarios() {
+        String[] titulos = {"Id", "Usuario", "Nombre completo", "Rol", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaUsuarios.size(); i++) {
+            ObjUsuario usr = listaUsuarios.get(i);
+            Object[] fila = {
+                usr.getId(),
+                usr.getNomUsuario(),
+                usr.getNombre() + " " + usr.getApellidos(),   //-- Con espacio
+                usr.getNombreRol(),
+                usr.getNombreEstado()
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
+
+}

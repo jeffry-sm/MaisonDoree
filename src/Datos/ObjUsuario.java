@@ -128,4 +128,16 @@ public class ObjUsuario {
         this.rol = rol;
     }
     
+    //-- Devuelve el rol en texto (0 → "Administrador")
+    public String getNombreRol() {
+        String[] roles = {"Administrador", "Cajero", "Mesero"};
+        return roles[rol];
+    }
+
+    //-- Devuelve el estado en texto (0 → "Activo")
+    public String getNombreEstado() {
+        String[] estados = {"Activo", "Inactivo"};
+        return estados[estado];
+    }
+    
 }
