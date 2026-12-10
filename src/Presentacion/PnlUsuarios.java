@@ -4,6 +4,7 @@ import Datos.Estructuras;
 import Datos.ObjUsuario;
 import Logica.Metodos;
 import javax.swing.JOptionPane;
+import Datos.Archivos;
 
 /**
  * Panel para registrar, editar y borrar los usuarios del sistema.
@@ -14,6 +15,7 @@ public class PnlUsuarios extends javax.swing.JPanel {
     
     Estructuras almacen = new Estructuras();
     Metodos misMetodos = new Metodos();
+    Archivos arch = new Archivos();
 
     //-- Constructor
     public PnlUsuarios() {
@@ -81,6 +83,31 @@ public class PnlUsuarios extends javax.swing.JPanel {
         cmbEstado.setSelectedIndex(usr.getEstado());
     }
     
+    //-- ¿Están llenos todos los campos obligatorios?
+    private boolean camposCompletos() {
+        return !(txtCedula.getText().trim().equals("")
+                || txtNombre.getText().trim().equals("")
+                || txtApellidos.getText().trim().equals("")
+                || txtNomUsuario.getText().trim().equals("")
+                || new String(txtClave.getPassword()).equals(""));
+    }
+
+    //-- ¿Algún campo tiene punto y coma? (rompería el archivo .txt)
+    private boolean tienePuntoYComa() {
+        String todo = txtCedula.getText() + txtTelefono.getText() + txtNombre.getText()
+                + txtApellidos.getText() + txtCorreo.getText() + txtDireccion.getText()
+                + txtNomUsuario.getText() + new String(txtClave.getPassword());
+        return todo.contains(";");
+    }
+
+    //-- Devuelve el texto del campo, o "-" si está vacío
+    private String opcional(javax.swing.JTextField campo) {
+        String texto = campo.getText().trim();
+        if (texto.equals("")) {
+            texto = "-";
+        }
+        return texto;
+    }
     
 
     /**
@@ -389,11 +416,88 @@ public class PnlUsuarios extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        if (!camposCompletos()) {
+            JOptionPane.showMessageDialog(this, "Complete cédula, nombre, apellidos, usuario y contraseña",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (tienePuntoYComa()) {
+            JOptionPane.showMessageDialog(this, "Los datos no pueden contener punto y coma (;)",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id;
+                int indice = -1;                                   //-- -1 = usuario nuevo
+                if (txtId.getText().trim().equals("")) {
+                    id = misMetodos.siguienteUsuario();
+                } else {
+                    id = Integer.parseInt(txtId.getText().trim());
+                    indice = misMetodos.buscarUsuario(id);
+                }
+
+                if (!txtId.getText().trim().equals("") && indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un usuario con el Id " + id
+                            + ".\nPara registrar uno nuevo, deje el Id vacío.",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else if (misMetodos.existeNomUsuario(txtNomUsuario.getText().trim(), id)) {
+                    JOptionPane.showMessageDialog(this, "El nombre de usuario ya está en uso",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    ObjUsuario usr = new ObjUsuario(id,
+                            txtCedula.getText().trim(),
+                            txtNombre.getText().trim(),
+                            txtApellidos.getText().trim(),
+                            opcional(txtDireccion),
+                            opcional(txtTelefono),
+                            opcional(txtCorreo),
+                            txtNomUsuario.getText().trim(),
+                            new String(txtClave.getPassword()),
+                            cmbEstado.getSelectedIndex(),
+                            cmbRol.getSelectedIndex());
+
+                    if (indice == -1) {
+                        almacen.agregarUsuario(usr);
+                    } else {
+                        almacen.editarUsuario(indice, usr);
+                    }
+                    arch.escribeUsuarios();
+                    mostrarTabla();
+                    limpiar();
+                    JOptionPane.showMessageDialog(this, "Usuario guardado",
+                            "Guardar", JOptionPane.INFORMATION_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Guardar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Seleccione o busque el usuario que desea borrar",
+                    "Borrar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                int indice = misMetodos.buscarUsuario(id);
+                if (indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un usuario con el Id " + id,
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    int respuesta = JOptionPane.showConfirmDialog(this,
+                            "¿Desea borrar al usuario " + txtNomUsuario.getText() + "?",
+                            "Borrar", JOptionPane.YES_NO_OPTION);
+                    if (respuesta == JOptionPane.YES_OPTION) {
+                        almacen.quitarUsuario(indice);
+                        arch.escribeUsuarios();
+                        mostrarTabla();
+                        limpiar();
+                    }
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Borrar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed

@@ -66,5 +66,19 @@ public class Metodos {
         }
         return resultado;
     }
+    
+    //-- ¿Otro usuario (con distinto id) ya usa ese nombre de usuario?
+    public boolean existeNomUsuario(String nomUsuario, int id) {
+        boolean existe = false;
+        ArrayList<ObjUsuario> misUsuarios = almacen.listarUsuarios();
+        for (int i = 0; i < misUsuarios.size(); i++) {
+            if (misUsuarios.get(i).getNomUsuario().equalsIgnoreCase(nomUsuario)
+                    && misUsuarios.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
+    }
 
 }
