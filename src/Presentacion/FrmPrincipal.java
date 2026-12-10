@@ -50,6 +50,14 @@ public class FrmPrincipal extends javax.swing.JFrame {
         botonActivo = boton;                          //-- Ahora este es el activo
         lblUbicacion.setText(ubicacion);
     }
+    
+    //-- Cambia el panel que se ve en el área de contenido
+    private void mostrarPanel(JPanel panel) {
+        pnlContenido.removeAll();                     //-- Quita el panel anterior
+        pnlContenido.add(panel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 900, 620));
+        pnlContenido.revalidate();                    //-- Recalcula posiciones
+        pnlContenido.repaint();                       //-- Vuelve a dibujar
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -498,6 +506,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
     private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
         seleccionarOpcion(btnUsuarios, "Administración › Usuarios");
+        mostrarPanel(new PnlUsuarios());
     }//GEN-LAST:event_btnUsuariosActionPerformed
 
     private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
