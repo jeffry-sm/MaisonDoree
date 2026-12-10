@@ -127,7 +127,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnCajas.setFont(Tema.FUENTE_BOTON);
         btnCajas.setForeground(Tema.TEXTO_MENU);
         btnCajas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/cajas.png"))); // NOI18N
-        btnCajas.setText("Cajas  ▸");
+        btnCajas.setText("Cajas  ›");
         btnCajas.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
         btnCajas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnCajas.setFocusPainted(false);
@@ -169,7 +169,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnInventario.setFont(Tema.FUENTE_BOTON);
         btnInventario.setForeground(Tema.TEXTO_MENU);
         btnInventario.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/inventario.png"))); // NOI18N
-        btnInventario.setText("Inventario  ▸");
+        btnInventario.setText("Inventario  ›");
         btnInventario.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
         btnInventario.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnInventario.setFocusPainted(false);
@@ -223,7 +223,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnMesas.setFont(Tema.FUENTE_BOTON);
         btnMesas.setForeground(Tema.TEXTO_MENU);
         btnMesas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagenes/mesas.png"))); // NOI18N
-        btnMesas.setText("Mesas  ▸");
+        btnMesas.setText("Mesas  ›");
         btnMesas.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 14, 0, 0));
         btnMesas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnMesas.setFocusPainted(false);
