@@ -3,6 +3,7 @@ package Logica;
 import Datos.Estructuras;
 import Datos.ObjUsuario;
 import Datos.ObjCliente;
+import Datos.ObjSalon;
 import java.util.ArrayList;
 
 /**
@@ -129,6 +130,60 @@ public class Metodos {
         for (int i = 0; i < misClientes.size(); i++) {
             if (misClientes.get(i).getIdentificacion().equals(identificacion)
                     && misClientes.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
+    }
+    
+    //------------------------ SALONES -------------------------------
+
+    //-- Devuelve el id que le corresponde a un salón nuevo
+    public int siguienteSalon() {
+        int mayor = 0;
+        ArrayList<ObjSalon> misSalones = almacen.listarSalones();
+        for (int i = 0; i < misSalones.size(); i++) {
+            if (misSalones.get(i).getId() > mayor) {
+                mayor = misSalones.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+
+    //-- Devuelve la POSICIÓN del salón en la lista, o -1 si no existe
+    public int buscarSalon(int id) {
+        int resultado = -1;
+        ArrayList<ObjSalon> misSalones = almacen.listarSalones();
+        for (int i = 0; i < misSalones.size(); i++) {
+            if (misSalones.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+
+    //-- Devuelve el SALÓN con ese id, o null si no existe
+    public ObjSalon buscarObjSalon(int id) {
+        ObjSalon resultado = null;
+        ArrayList<ObjSalon> misSalones = almacen.listarSalones();
+        for (int i = 0; i < misSalones.size(); i++) {
+            if (misSalones.get(i).getId() == id) {
+                resultado = misSalones.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- ¿Otro salón (con distinto id) ya tiene ese nombre?
+    public boolean existeNombreSalon(String nombre, int id) {
+        boolean existe = false;
+        ArrayList<ObjSalon> misSalones = almacen.listarSalones();
+        for (int i = 0; i < misSalones.size(); i++) {
+            if (misSalones.get(i).getNombre().equalsIgnoreCase(nombre)
+                    && misSalones.get(i).getId() != id) {
                 existe = true;
                 break;
             }
