@@ -110,5 +110,63 @@ public class Archivos {
                     "Atención", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+    //------------------------ CLIENTES -------------------------------
+    
+    //-- Reescribe Clientes.txt con el contenido actual de la lista
+    public void escribeClientes() {
+        limpiarArchivos("Clientes");
+        try {
+            FileWriter escritor = new FileWriter("Clientes.txt", true);
+            ArrayList<ObjCliente> miLista = almacen.listarClientes();
+            
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjCliente cli = miLista.get(i);
+                String linea = cli.getId() + ";" +
+                               cli.getIdentificacion() + ";" +
+                               cli.getNombre() + ";" +
+                               cli.getTelefono() + ";" +
+                               cli.getCorreo() + ";" +
+                               cli.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
 
-}
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Clientes.txt y carga cada línea en la lista
+    public void leerClientes() {
+        try {
+            FileReader miArchivo = new FileReader("Clientes.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {              //-- Ignora líneas vacías
+                    ObjCliente cli = new ObjCliente(
+                            Integer.parseInt(segmento[0]),  //-- id
+                            segmento[1],                    //-- identificacion
+                            segmento[2],                    //-- nombre
+                            segmento[3],                    //-- telefono
+                            segmento[4],                    //-- correo
+                            Integer.parseInt(segmento[5]) //-- estado
+                    );
+                    almacen.agregarCliente(cli);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+          
+    }
