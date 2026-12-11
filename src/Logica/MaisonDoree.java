@@ -3,6 +3,7 @@ package Logica;
 import Datos.Archivos;
 import Datos.Estructuras;
 import Datos.ObjUsuario;
+import Datos.ObjCliente;
 import Presentacion.FrmLogin;
 
 /**
@@ -19,11 +20,13 @@ public class MaisonDoree {
     //-- Crea los archivos que no existan
     public static void crearArchivos() {
         arch.crearArchivos("Usuarios");
+        arch.crearArchivos("Clientes");
     }
 
     //-- Carga en las listas lo que hay en los archivos
     public static void llenarListas() {
         arch.leerUsuarios();
+        arch.leerClientes();
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar
@@ -36,10 +39,21 @@ public class MaisonDoree {
         }
     }
     
+    //-- Si no hay clientes, crea uno general 
+    public static void clienteInicial() {
+        if (almacen.listarClientes().isEmpty()) {
+            ObjCliente general = new ObjCliente(1, "0", "Cliente general",
+                                                 "-", "-", 0);
+            almacen.agregarCliente(general);
+            arch.escribeClientes();
+        }
+    }
+    
     public static void main(String[] args) {
         crearArchivos();
         llenarListas();
         usuarioInicial();
+        clienteInicial();
 
         FrmLogin login = new FrmLogin();
         login.setVisible(true);
