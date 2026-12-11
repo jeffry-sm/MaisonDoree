@@ -21,12 +21,14 @@ public class MaisonDoree {
     public static void crearArchivos() {
         arch.crearArchivos("Usuarios");
         arch.crearArchivos("Clientes");
+        arch.crearArchivos("Salones");
     }
 
     //-- Carga en las listas lo que hay en los archivos
     public static void llenarListas() {
         arch.leerUsuarios();
         arch.leerClientes();
+        arch.leerSalones();   
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar
