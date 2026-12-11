@@ -25,7 +25,7 @@ public class ObjSalon {
         this.estado = estado;
     }
 
-    //-- (Getters y setters 
+    //-- Getters y setters 
     public int getId() {
         return id;
     }

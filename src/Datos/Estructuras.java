@@ -14,6 +14,7 @@ public class Estructuras {
     //-- Listas del sistema
     static ArrayList<ObjUsuario> listaUsuarios = new ArrayList<>();
     static ArrayList<ObjCliente> listaClientes = new ArrayList<>();
+    static ArrayList<ObjSalon> listaSalones = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -84,6 +85,40 @@ public class Estructuras {
                 cli.getNombreEstado()
             };
             modelo.addRow(fila);      
+        }
+        return modelo;
+    }
+    
+    //------------------------ SALONES -------------------------------
+
+    public void agregarSalon(ObjSalon miSalon) {
+        listaSalones.add(miSalon);
+    }
+
+    public void editarSalon(int indice, ObjSalon miSalon) {
+        listaSalones.set(indice, miSalon);
+    }
+
+    public void quitarSalon(int indice) {
+        listaSalones.remove(indice);
+    }
+
+    public ArrayList<ObjSalon> listarSalones() {
+        return new ArrayList<>(listaSalones);
+    }
+    
+    public DefaultTableModel mostrarSalones() {
+        String[] titulos = {"Id", "Nombre", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaSalones.size(); i++) {
+            ObjSalon sal = listaSalones.get(i);
+            Object[] fila = {
+                sal.getId(),
+                sal.getNombre(),
+                sal.getNombreEstado()
+            };
+            modelo.addRow(fila);
         }
         return modelo;
     }
