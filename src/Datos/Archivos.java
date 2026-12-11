@@ -155,7 +155,7 @@ public class Archivos {
                             segmento[2],                    //-- nombre
                             segmento[3],                    //-- telefono
                             segmento[4],                    //-- correo
-                            Integer.parseInt(segmento[5]) //-- estado
+                            Integer.parseInt(segmento[5])   //-- estado
                     );
                     almacen.agregarCliente(cli);
                 }
