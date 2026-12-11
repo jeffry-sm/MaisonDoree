@@ -2,6 +2,7 @@ package Logica;
 
 import Datos.Estructuras;
 import Datos.ObjUsuario;
+import Datos.ObjCliente;
 import java.util.ArrayList;
 
 /**
@@ -74,6 +75,60 @@ public class Metodos {
         for (int i = 0; i < misUsuarios.size(); i++) {
             if (misUsuarios.get(i).getNomUsuario().equalsIgnoreCase(nomUsuario)
                     && misUsuarios.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
+    }
+    
+    //------------------------ CLIENTES -------------------------------
+
+    //-- Devuelve el id que le corresponde a un cliente nuevo
+    public int siguienteCliente() {
+        int mayor = 0;
+        ArrayList<ObjCliente> misClientes = almacen.listarClientes();
+        for (int i = 0; i < misClientes.size(); i++) {
+            if (misClientes.get(i).getId() > mayor) {
+                mayor = misClientes.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+
+    //-- Devuelve la POSICIÓN del cliente en la lista, o -1 si no existe
+    public int buscarCliente(int id) {
+        int resultado = -1;
+        ArrayList<ObjCliente> misClientes = almacen.listarClientes();
+        for (int i = 0; i < misClientes.size(); i++) {
+            if (misClientes.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+
+    //-- Devuelve el CLIENTE con ese id, o null si no existe
+    public ObjCliente buscarObjCliente(int id) {
+        ObjCliente resultado = null;
+        ArrayList<ObjCliente> misClientes = almacen.listarClientes();
+        for (int i = 0; i < misClientes.size(); i++) {
+            if (misClientes.get(i).getId() == id) {
+                resultado = misClientes.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+
+    //-- ¿Otro cliente (con distinto id) ya tiene esa identificación?
+    public boolean existeIdentificacion(String identificacion, int id) {
+        boolean existe = false;
+        ArrayList<ObjCliente> misClientes = almacen.listarClientes();
+        for (int i = 0; i < misClientes.size(); i++) {
+            if (misClientes.get(i).getIdentificacion().equals(identificacion)
+                    && misClientes.get(i).getId() != id) {
                 existe = true;
                 break;
             }
