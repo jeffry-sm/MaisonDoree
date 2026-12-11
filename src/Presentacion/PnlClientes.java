@@ -38,18 +38,33 @@ public class PnlClientes extends javax.swing.JPanel {
     }
 
     //-- Llena la tabla con los clientes y actualiza el contador
-    private void mostrarTabla() {
+     private void mostrarTabla() {
         tblClientes.setModel(almacen.mostrarClientes());
-        ajustarColumnas();                    //-- Siempre después de setModel
+        ajustarColumnas();
 
+        int total = tblClientes.getRowCount();
         int activos = 0;
-        for (int i = 0; i < tblClientes.getRowCount(); i++) {
+        for (int i = 0; i < total; i++) {
             if (tblClientes.getValueAt(i, 4).equals("Activo")) {
                 activos++;
             }
         }
-        lblContador.setText(tblClientes.getRowCount() + " clientes registrados · "
-                + activos + " activos");
+
+        String texto;
+        if (total == 1) {
+            texto = "1 cliente registrado";
+        } else {
+            texto = total + " clientes registrados";
+        }
+        
+        String textoActivos;
+        if (activos == 1) {
+            textoActivos = "1 activo";
+        } else {
+            textoActivos = activos + " activos";
+        }
+
+        lblContador.setText(texto + " · " + textoActivos);
     }
 
     //-- Deja la tarjeta vacía, lista para un cliente nuevo

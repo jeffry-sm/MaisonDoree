@@ -39,16 +39,31 @@ public class PnlUsuarios extends javax.swing.JPanel {
     //-- Llena la tabla con los usuarios y actualiza el contador
     private void mostrarTabla() {
         tblUsuarios.setModel(almacen.mostrarUsuarios());
-        ajustarColumnas();                    //-- Siempre después de setModel
+        ajustarColumnas();
 
+        int total = tblUsuarios.getRowCount();
         int activos = 0;
-        for (int i = 0; i < tblUsuarios.getRowCount(); i++) {
+        for (int i = 0; i < total; i++) {
             if (tblUsuarios.getValueAt(i, 4).equals("Activo")) {
                 activos++;
             }
         }
-        lblContador.setText(tblUsuarios.getRowCount() + " usuarios registrados · "
-                + activos + " activos");
+
+        String texto;
+        if (total == 1) {
+            texto = "1 usuario registrado";
+        } else {
+            texto = total + " usuarios registrados";
+        }
+       
+        String textoActivos;
+        if (activos == 1) {
+            textoActivos = "1 activo";
+        } else {
+            textoActivos = activos + " activos";
+        }
+
+        lblContador.setText(texto + " · " + textoActivos);
     }
     
      //-- Deja la tarjeta vacía, lista para un usuario nuevo
