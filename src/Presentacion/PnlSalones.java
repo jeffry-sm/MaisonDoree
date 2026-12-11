@@ -64,6 +64,22 @@ public class PnlSalones extends javax.swing.JPanel {
 
         lblContador.setText(texto + " · " + textoActivos);
     }
+    
+    //-- Deja la tarjeta vacía, lista para un salón nuevo
+    private void limpiar() {
+        txtId.setText("");
+        txtNombre.setText("");
+        cmbEstado.setSelectedIndex(0);
+        tblSalones.clearSelection();
+        txtId.requestFocus();
+    }
+
+    //-- Llena la tarjeta con los datos de un salón
+    private void cargarSalon(ObjSalon sal) {
+        txtId.setText(String.valueOf(sal.getId()));
+        txtNombre.setText(sal.getNombre());
+        cmbEstado.setSelectedIndex(sal.getEstado());
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -246,7 +262,24 @@ public class PnlSalones extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite el Id que desea buscar",
+                    "Buscar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                ObjSalon sal = misMetodos.buscarObjSalon(id);
+                if (sal == null) {
+                    JOptionPane.showMessageDialog(this, "No existe un salón con el Id " + id,
+                            "Buscar", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    cargarSalon(sal);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Buscar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
@@ -258,11 +291,13 @@ public class PnlSalones extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
-        
+        limpiar();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void tblSalonesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSalonesMouseClicked
-        
+        int fila = tblSalones.getSelectedRow();
+        int id = Integer.parseInt(tblSalones.getValueAt(fila, 0).toString());
+        cargarSalon(misMetodos.buscarObjSalon(id));
     }//GEN-LAST:event_tblSalonesMouseClicked
 
 
