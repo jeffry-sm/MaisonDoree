@@ -168,5 +168,57 @@ public class Archivos {
                     "Atención", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+    //------------------------ SALONES -------------------------------
+
+    //-- Reescribe Salones.txt con el contenido actual de la lista
+    public void escribeSalones() {
+        limpiarArchivos("Salones");
+        try {
+            FileWriter escritor = new FileWriter("Salones.txt", true);
+            ArrayList<ObjSalon> miLista = almacen.listarSalones();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjSalon sal = miLista.get(i);
+                String linea = sal.getId() + ";" +
+                               sal.getNombre() + ";" +
+                               sal.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Salones.txt y carga cada línea en la lista
+    public void leerSalones() {
+        try {
+            FileReader miArchivo = new FileReader("Salones.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {              //-- Ignora líneas vacías
+                    ObjSalon sal = new ObjSalon(
+                            Integer.parseInt(segmento[0]),  //-- id
+                            segmento[1],                    //-- nombre
+                            Integer.parseInt(segmento[2])   //-- estado
+                    );
+                    almacen.agregarSalon(sal);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
           
     }
