@@ -283,11 +283,81 @@ public class PnlSalones extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+            String nombre = txtNombre.getText().trim();
+
+        if (nombre.equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite el nombre del salón",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (nombre.contains(";")) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede contener punto y coma (;)",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id;
+                int indice = -1;                                   //-- -1 = salón nuevo
+                if (txtId.getText().trim().equals("")) {
+                    id = misMetodos.siguienteSalon();
+                } else {
+                    id = Integer.parseInt(txtId.getText().trim());
+                    indice = misMetodos.buscarSalon(id);
+                }
+
+                if (!txtId.getText().trim().equals("") && indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un salón con el Id " + id
+                            + ".\nPara registrar uno nuevo, deje el Id vacío.",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else if (misMetodos.existeNombreSalon(nombre, id)) {
+                    JOptionPane.showMessageDialog(this, "Ya existe un salón con ese nombre",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    ObjSalon sal = new ObjSalon(id, nombre, cmbEstado.getSelectedIndex());
+                    if (indice == -1) {
+                        almacen.agregarSalon(sal);
+                    } else {
+                        almacen.editarSalon(indice, sal);
+                    }
+                    arch.escribeSalones();
+                    mostrarTabla();
+                    limpiar();
+                    JOptionPane.showMessageDialog(this, "Salón guardado",
+                            "Guardar", JOptionPane.INFORMATION_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Guardar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
-        
+            if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Seleccione o busque el salón que desea borrar",
+                    "Borrar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                int indice = misMetodos.buscarSalon(id);
+                if (indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un salón con el Id " + id,
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                }
+                //-- PENDIENTE: no borrar si el salón tiene mesas (cuando existan las mesas)
+                else {
+                    int respuesta = JOptionPane.showConfirmDialog(this,
+                            "¿Desea borrar el salón " + txtNombre.getText() + "?",
+                            "Borrar", JOptionPane.YES_NO_OPTION);
+                    if (respuesta == JOptionPane.YES_OPTION) {
+                        almacen.quitarSalon(indice);
+                        arch.escribeSalones();
+                        mostrarTabla();
+                        limpiar();
+                    }
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Borrar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
