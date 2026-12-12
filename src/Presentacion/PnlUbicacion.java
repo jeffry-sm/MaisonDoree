@@ -1,15 +1,88 @@
 package Presentacion;
 
+import Datos.Archivos;
+import Datos.Estructuras;
+import Datos.ObjMesa;
+import Logica.Metodos;
+import java.util.ArrayList;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+
 /**
  * Panel para colocar las mesas de cada salón en su plano.
  *
  * @author Jeffry SM
  */
 public class PnlUbicacion extends javax.swing.JPanel {
+    
+    Estructuras almacen = new Estructuras();
+    Metodos misMetodos = new Metodos();
+    Archivos arch = new Archivos();
+
+    //-- Tamaño de cada mesa en el plano
+    final int ANCHO_MESA = 110;
+    final int ALTO_MESA = 56;
 
     //-- Constructor
     public PnlUbicacion() {
         initComponents();
+        cmbSalon.setModel(almacen.mostrarSalonesActivos());
+        cargarMesas();
+    }
+    
+    //-- Da el aspecto de una mesa: ubicada (crema) o sin ubicar (gris punteada)
+    private void pintarMesa(JButton btnMesa, boolean ubicada) {
+        btnMesa.setFont(Tema.FUENTE_BOTON);
+        btnMesa.setFocusPainted(false);
+        btnMesa.setCursor(new java.awt.Cursor(java.awt.Cursor.MOVE_CURSOR));
+        if (ubicada) {
+            btnMesa.setBackground(Tema.FONDO);
+            btnMesa.setForeground(Tema.PRINCIPAL);
+            btnMesa.setBorder(javax.swing.BorderFactory.createLineBorder(Tema.PRINCIPAL));
+        } else {
+            btnMesa.setBackground(Tema.FONDO_ALTERNO);
+            btnMesa.setForeground(Tema.NEUTRO);
+            btnMesa.setBorder(javax.swing.BorderFactory.createDashedBorder(Tema.NEUTRO, 4, 3));
+        }
+    }
+    
+    //-- Dibuja en el plano las mesas activas del salón elegido
+    private void cargarMesas() {
+        pnlPlano.removeAll();
+        int total = 0;
+        int sinUbicar = 0;
+
+        if (cmbSalon.getSelectedIndex() != -1) {
+            int idSalon = Integer.parseInt(cmbSalon.getSelectedItem().toString().split(" - ")[0]);
+            ArrayList<ObjMesa> misMesas = almacen.listarMesas();
+
+            for (int i = 0; i < misMesas.size(); i++) {
+                ObjMesa mes = misMesas.get(i);
+                if (mes.getIdSalon() == idSalon && mes.getEstado() == 0) {
+                    JButton btnMesa = new JButton(mes.getNombre());
+                    btnMesa.setName(String.valueOf(mes.getId()));          //-- Guarda el id
+                    btnMesa.setToolTipText("Capacidad: " + mes.getCapacidad() + " personas");
+
+                    int x = mes.getPosX();
+                    int y = mes.getPosY();
+                    if (x == -1 || y == -1) {                              //-- Sin ubicar
+                        x = 20 + (sinUbicar % 6) * 135;
+                        y = 368 - (sinUbicar / 6) * 70;
+                        pintarMesa(btnMesa, false);
+                        sinUbicar++;
+                    } else {
+                        pintarMesa(btnMesa, true);
+                    }
+
+                    btnMesa.setBounds(x, y, ANCHO_MESA, ALTO_MESA);
+                    pnlPlano.add(btnMesa);
+                    total++;
+                }
+            }
+        }
+        pnlPlano.revalidate();
+        pnlPlano.repaint();
+        lblResumen.setText(total + " mesas en este salón · " + sinUbicar + " sin ubicar");
     }
 
     /**
@@ -100,7 +173,7 @@ public class PnlUbicacion extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cmbSalonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbSalonActionPerformed
-        
+        cargarMesas();
     }//GEN-LAST:event_cmbSalonActionPerformed
 
     private void btnDeshacerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshacerActionPerformed
