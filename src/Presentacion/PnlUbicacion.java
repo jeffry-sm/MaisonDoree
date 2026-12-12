@@ -22,6 +22,10 @@ public class PnlUbicacion extends javax.swing.JPanel {
     //-- Tamaño de cada mesa en el plano
     final int ANCHO_MESA = 110;
     final int ALTO_MESA = 56;
+    
+    int total = 0;          //-- Mesas dibujadas en el plano
+    int sinUbicar = 0;      //-- Mesas que todavía no tienen posición
+    int cambios = 0;        //-- Mesas movidas que falta guardar
 
     //-- Constructor
     public PnlUbicacion() {
@@ -49,8 +53,10 @@ public class PnlUbicacion extends javax.swing.JPanel {
     //-- Dibuja en el plano las mesas activas del salón elegido
     private void cargarMesas() {
         pnlPlano.removeAll();
-        int total = 0;
-        int sinUbicar = 0;
+        pnlPlano.removeAll();
+        total = 0;
+        sinUbicar = 0;
+        cambios = 0;
 
         if (cmbSalon.getSelectedIndex() != -1) {
             int idSalon = Integer.parseInt(cmbSalon.getSelectedItem().toString().split(" - ")[0]);
@@ -75,6 +81,13 @@ public class PnlUbicacion extends javax.swing.JPanel {
                     }
 
                     btnMesa.setBounds(x, y, ANCHO_MESA, ALTO_MESA);
+                    
+                    btnMesa.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+                        public void mouseDragged(java.awt.event.MouseEvent evt) {
+                            moverMesa(evt);
+                        }
+                    });
+                    
                     pnlPlano.add(btnMesa);
                     total++;
                 }
@@ -83,6 +96,47 @@ public class PnlUbicacion extends javax.swing.JPanel {
         pnlPlano.revalidate();
         pnlPlano.repaint();
         lblResumen.setText(total + " mesas en este salón · " + sinUbicar + " sin ubicar");
+    }
+    
+    //-- Muestra cuántas mesas hay, cuántas sin ubicar y cuántos cambios faltan guardar
+    private void actualizarResumen() {
+        String texto = total + " mesas en este salón · " + sinUbicar + " sin ubicar";
+        if (cambios > 0) {
+            texto = texto + " · " + cambios + " sin guardar";
+        }
+        lblResumen.setText(texto);
+    }
+    
+        //-- Mueve la mesa siguiendo al mouse, sin salirse del plano
+    private void moverMesa(java.awt.event.MouseEvent evt) {
+        JButton btnMesa = (JButton) evt.getComponent();
+
+        //-- 1 y 2: posición del cursor dentro del plano, con la mesa centrada en él
+        int x = btnMesa.getX() + evt.getX() - ANCHO_MESA / 2;
+        int y = btnMesa.getY() + evt.getY() - ALTO_MESA / 2;
+
+        //-- 3: no salirse del plano
+        if (x < 0) { x = 0; }
+        if (y < 0) { y = 0; }
+        if (x > pnlPlano.getWidth() - ANCHO_MESA) { x = pnlPlano.getWidth() - ANCHO_MESA; }
+        if (y > pnlPlano.getHeight() - ALTO_MESA) { y = pnlPlano.getHeight() - ALTO_MESA; }
+
+        //-- 4: cuadrícula de 10 px (para que se alineen fácil)
+        x = (x / 10) * 10;
+        y = (y / 10) * 10;
+
+        btnMesa.setLocation(x, y);
+
+        //-- 6: la primera vez que se mueve, se marca como cambio
+        if (!btnMesa.getBackground().equals(Tema.ACENTO_CLARO)) {
+            if (btnMesa.getBackground().equals(Tema.FONDO_ALTERNO)) {
+                sinUbicar--;                                 //-- Era una mesa sin ubicar
+            }
+            pintarMesa(btnMesa, true);
+            btnMesa.setBackground(Tema.ACENTO_CLARO);
+            cambios++;
+            actualizarResumen();
+        }
     }
 
     /**
@@ -177,7 +231,7 @@ public class PnlUbicacion extends javax.swing.JPanel {
     }//GEN-LAST:event_cmbSalonActionPerformed
 
     private void btnDeshacerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshacerActionPerformed
-        
+        cargarMesas();
     }//GEN-LAST:event_btnDeshacerActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
