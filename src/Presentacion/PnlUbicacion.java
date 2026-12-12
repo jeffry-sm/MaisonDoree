@@ -138,6 +138,26 @@ public class PnlUbicacion extends javax.swing.JPanel {
             actualizarResumen();
         }
     }
+    
+    //-- Guarda la posición de las mesas ubicadas del plano
+    private void guardarUbicacion() {
+        for (int i = 0; i < pnlPlano.getComponentCount(); i++) {
+            JButton btnMesa = (JButton) pnlPlano.getComponent(i);
+
+            if (!btnMesa.getBackground().equals(Tema.FONDO_ALTERNO)) {   //-- No guarda las grises
+                int id = Integer.parseInt(btnMesa.getName());
+                int indice = misMetodos.buscarMesa(id);
+                ObjMesa anterior = misMetodos.buscarObjMesa(id);
+
+                ObjMesa mes = new ObjMesa(anterior.getId(), anterior.getIdSalon(),
+                        anterior.getNombre(), anterior.getCapacidad(),
+                        btnMesa.getX(), btnMesa.getY(),          //-- Solo cambia la posición
+                        anterior.getEstado());
+                almacen.editarMesa(indice, mes);
+            }
+        }
+        arch.escribeMesas();                    //-- Una sola vez, al final
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -227,6 +247,14 @@ public class PnlUbicacion extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cmbSalonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbSalonActionPerformed
+        if (cambios > 0) {
+            int respuesta = JOptionPane.showConfirmDialog(this,
+                    "Hay " + cambios + " mesas movidas sin guardar.\n¿Desea guardarlas antes de cambiar de salón?",
+                    "Cambios sin guardar", JOptionPane.YES_NO_OPTION);
+            if (respuesta == JOptionPane.YES_OPTION) {
+                guardarUbicacion();
+            }
+        }
         cargarMesas();
     }//GEN-LAST:event_cmbSalonActionPerformed
 
@@ -235,7 +263,15 @@ public class PnlUbicacion extends javax.swing.JPanel {
     }//GEN-LAST:event_btnDeshacerActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        if (cambios == 0) {
+            JOptionPane.showMessageDialog(this, "No hay cambios para guardar",
+                    "Guardar ubicación", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            guardarUbicacion();
+            cargarMesas();                      //-- Las doradas pasan a crema
+            JOptionPane.showMessageDialog(this, "Ubicación guardada",
+                    "Guardar ubicación", JOptionPane.INFORMATION_MESSAGE);
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
 
