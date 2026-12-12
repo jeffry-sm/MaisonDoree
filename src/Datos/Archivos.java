@@ -220,5 +220,65 @@ public class Archivos {
                     "Atención", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+    //------------------------ MESAS -------------------------------
+
+    //-- Reescribe Mesas.txt con el contenido actual de la lista
+    public void escribeMesas() {
+        limpiarArchivos("Mesas");
+        try {
+            FileWriter escritor = new FileWriter("Mesas.txt", true);
+            ArrayList<ObjMesa> miLista = almacen.listarMesas();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjMesa mes = miLista.get(i);
+                String linea = mes.getId() + ";" +
+                               mes.getIdSalon() + ";" +
+                               mes.getNombre() + ";" +
+                               mes.getCapacidad() + ";" +
+                               mes.getPosX() + ";" +
+                               mes.getPosY() + ";" +
+                               mes.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Mesas.txt y carga cada línea en la lista
+    public void leerMesas() {
+        try {
+            FileReader miArchivo = new FileReader("Mesas.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {              
+                     ObjMesa mes = new ObjMesa(
+                            Integer.parseInt(segmento[0]),  //-- id
+                            Integer.parseInt(segmento[1]),  //-- idSalon
+                            segmento[2],                    //-- nombre
+                            Integer.parseInt(segmento[3]),  //-- capacidad
+                            Integer.parseInt(segmento[4]),  //-- posX
+                            Integer.parseInt(segmento[5]),  //-- posY
+                            Integer.parseInt(segmento[6])   //-- estado
+                    );
+                    almacen.agregarMesa(mes);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
           
     }
