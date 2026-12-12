@@ -30,7 +30,7 @@ public class MaisonDoree {
         arch.leerUsuarios();
         arch.leerClientes();
         arch.leerSalones();   
-        arch.leerMesas();
+        arch.leerMesas();           
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar
