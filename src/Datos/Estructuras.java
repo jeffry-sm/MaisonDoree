@@ -15,6 +15,7 @@ public class Estructuras {
     static ArrayList<ObjUsuario> listaUsuarios = new ArrayList<>();
     static ArrayList<ObjCliente> listaClientes = new ArrayList<>();
     static ArrayList<ObjSalon> listaSalones = new ArrayList<>();
+    static ArrayList<ObjMesa> listaMesas = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -122,5 +123,52 @@ public class Estructuras {
         }
         return modelo;
     }
+    
+    //------------------------ MESAS -------------------------------
 
+    public void agregarMesa(ObjMesa miMesa) {
+        listaMesas.add(miMesa);
+    }
+
+    public void editarMesa(int indice, ObjMesa miMesa) {
+        listaMesas.set(indice, miMesa);
+    }
+
+    public void quitarMesa(int indice) {
+        listaMesas.remove(indice);
+    }
+
+    public ArrayList<ObjMesa> listarMesas() {
+        return new ArrayList<>(listaMesas);
+    }
+
+    //-- Devuelve el nombre del salón con ese id (uso interno para las tablas)
+    private String nombreSalon(int idSalon) {
+        String nombre = "(sin salón)";
+        for (int i = 0; i < listaSalones.size(); i++) {
+            if (listaSalones.get(i).getId() == idSalon) {
+                nombre = listaSalones.get(i).getNombre();
+                break;
+            }
+        }
+        return nombre;
+    }
+    
+    public DefaultTableModel mostrarMesas() {
+        String[] titulos = {"Id", "Nombre", "Salón", "Capacidad", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaMesas.size(); i++) {
+            ObjMesa mes = listaMesas.get(i);
+            Object[] fila = {
+                mes.getId(),
+                mes.getNombre(),
+                nombreSalon(mes.getIdSalon()),      //-- El id se convierte en nombre
+                mes.getCapacidad(),
+                mes.getNombreEstado()
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
 }
