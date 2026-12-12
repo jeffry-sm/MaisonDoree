@@ -500,6 +500,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
     private void btnUbicacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbicacionActionPerformed
         seleccionarOpcion(btnUbicacion, "Restaurante › Mesas › Ubicación");
+        mostrarPanel(new PnlUbicacion());
     }//GEN-LAST:event_btnUbicacionActionPerformed
 
     private void btnClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClientesActionPerformed
