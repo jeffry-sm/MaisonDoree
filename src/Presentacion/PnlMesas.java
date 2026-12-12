@@ -3,6 +3,7 @@ package Presentacion;
 import Datos.Archivos;
 import Datos.Estructuras;
 import Datos.ObjMesa;
+import Datos.ObjSalon;
 import Logica.Metodos;
 import javax.swing.JOptionPane;
 
@@ -66,6 +67,34 @@ public class PnlMesas extends javax.swing.JPanel {
         }
 
         lblContador.setText(texto + " · " + textoActivas);
+    }
+    
+    //-- Deja la tarjeta vacía, lista para una mesa nueva
+    private void limpiar() {
+        txtId.setText("");
+        txtNombre.setText("");
+        txtCapacidad.setText("");
+        if (cmbSalon.getItemCount() > 0) {
+            cmbSalon.setSelectedIndex(0);           //-- Primer salón de la lista
+        }
+        cmbEstado.setSelectedIndex(0);
+        tblMesas.clearSelection();
+        txtId.requestFocus();
+    }
+    
+    //-- Llena la tarjeta con los datos de una mesa
+    private void cargarMesa(ObjMesa mes) {
+        txtId.setText(String.valueOf(mes.getId()));
+        txtNombre.setText(mes.getNombre());
+        txtCapacidad.setText(String.valueOf(mes.getCapacidad()));
+        cmbEstado.setSelectedIndex(mes.getEstado());
+
+        //-- Selecciona su salón en el combo ("id - nombre")
+        cmbSalon.setSelectedIndex(-1);              //-- Primero, ninguno
+        ObjSalon sal = misMetodos.buscarObjSalon(mes.getIdSalon());
+        if (sal != null) {
+            cmbSalon.setSelectedItem(sal.getId() + " - " + sal.getNombre());
+        }
     }
 
     /**
@@ -275,7 +304,24 @@ public class PnlMesas extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite el Id que desea buscar",
+                    "Buscar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                ObjMesa mes = misMetodos.buscarObjMesa(id);
+                if (mes == null) {
+                    JOptionPane.showMessageDialog(this, "No existe una mesa con el Id " + id,
+                            "Buscar", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    cargarMesa(mes);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Buscar", JOptionPane.WARNING_MESSAGE);
+            }
+        }      
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
@@ -287,11 +333,13 @@ public class PnlMesas extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
-        
+        limpiar();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void tblMesasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblMesasMouseClicked
-        
+        int fila = tblMesas.getSelectedRow();
+        int id = Integer.parseInt(tblMesas.getValueAt(fila, 0).toString());
+        cargarMesa(misMetodos.buscarObjMesa(id));
     }//GEN-LAST:event_tblMesasMouseClicked
 
 
