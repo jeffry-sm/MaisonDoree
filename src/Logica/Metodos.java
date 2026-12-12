@@ -4,6 +4,7 @@ import Datos.Estructuras;
 import Datos.ObjUsuario;
 import Datos.ObjCliente;
 import Datos.ObjSalon;
+import Datos.ObjMesa;
 import java.util.ArrayList;
 
 /**
@@ -190,5 +191,74 @@ public class Metodos {
         }
         return existe;
     }
+    
+    //------------------------ MESAS -------------------------------
+
+    //-- Devuelve el id que le corresponde a una mesa nueva
+    public int siguienteMesa() {
+        int mayor = 0;
+        ArrayList<ObjMesa> misMesas = almacen.listarMesas();
+        for (int i = 0; i < misMesas.size(); i++) {
+            if (misMesas.get(i).getId() > mayor) {
+                mayor = misMesas.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+
+    //-- Devuelve la POSICIÓN de la mesa en la lista, o -1 si no existe
+    public int buscarMesa(int id) {
+        int resultado = -1;
+        ArrayList<ObjMesa> misMesas = almacen.listarMesas();
+        for (int i = 0; i < misMesas.size(); i++) {
+            if (misMesas.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+
+    //-- Devuelve la MESA con ese id, o null si no existe
+    public ObjMesa buscarObjMesa(int id) {
+        ObjMesa resultado = null;
+        ArrayList<ObjMesa> misMesas = almacen.listarMesas();
+        for (int i = 0; i < misMesas.size(); i++) {
+            if (misMesas.get(i).getId() == id) {
+                resultado = misMesas.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- ¿Otra mesa (con distinto id) del MISMO salón ya tiene ese nombre?
+    public boolean existeNombreMesa(String nombre, int idSalon, int id) {
+        boolean existe = false;
+        ArrayList<ObjMesa> misMesas = almacen.listarMesas();
+        for (int i = 0; i < misMesas.size(); i++) {
+            if (misMesas.get(i).getNombre().equalsIgnoreCase(nombre)
+                    && misMesas.get(i).getIdSalon() == idSalon
+                    && misMesas.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
+    }
+    
+    //-- ¿Hay alguna mesa registrada en ese salón?
+    public boolean salonTieneMesas(int idSalon) {
+        boolean tiene = false;
+        ArrayList<ObjMesa> misMesas = almacen.listarMesas();
+        for (int i = 0; i < misMesas.size(); i++) {
+            if (misMesas.get(i).getIdSalon() == idSalon) {
+                tiene = true;
+                break;
+            }
+        }
+        return tiene;
+    }
+    
 
 }

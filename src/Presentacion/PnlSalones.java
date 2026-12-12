@@ -330,7 +330,7 @@ public class PnlSalones extends javax.swing.JPanel {
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
-            if (txtId.getText().trim().equals("")) {
+        if (txtId.getText().trim().equals("")) {
             JOptionPane.showMessageDialog(this, "Seleccione o busque el salón que desea borrar",
                     "Borrar", JOptionPane.WARNING_MESSAGE);
         } else {
@@ -340,9 +340,11 @@ public class PnlSalones extends javax.swing.JPanel {
                 if (indice == -1) {
                     JOptionPane.showMessageDialog(this, "No existe un salón con el Id " + id,
                             "Borrar", JOptionPane.WARNING_MESSAGE);
-                }
-                //-- PENDIENTE: no borrar si el salón tiene mesas (cuando existan las mesas)
-                else {
+                } else if (misMetodos.salonTieneMesas(id)) {
+                    JOptionPane.showMessageDialog(this, "No se puede borrar el salón: tiene mesas registradas.\n"
+                            + "Borre o cambie de salón sus mesas primero, o márquelo como Inactivo.",
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                } else {
                     int respuesta = JOptionPane.showConfirmDialog(this,
                             "¿Desea borrar el salón " + txtNombre.getText() + "?",
                             "Borrar", JOptionPane.YES_NO_OPTION);
