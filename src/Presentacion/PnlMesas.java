@@ -96,6 +96,17 @@ public class PnlMesas extends javax.swing.JPanel {
             cmbSalon.setSelectedItem(sal.getId() + " - " + sal.getNombre());
         }
     }
+    
+    //-- Devuelve la capacidad digitada, o -1 si no es un número válido
+    private int leerCapacidad() {
+        int capacidad;
+        try {
+            capacidad = Integer.parseInt(txtCapacidad.getText().trim());
+        } catch (NumberFormatException ex) {
+            capacidad = -1;                         //-- No es un número
+        }
+        return capacidad;
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -325,11 +336,99 @@ public class PnlMesas extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        String nombre = txtNombre.getText().trim();
+        int capacidad = leerCapacidad();
+
+        if (nombre.equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite el nombre de la mesa",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (nombre.contains(";")) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede contener punto y coma (;)",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (cmbSalon.getSelectedIndex() == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione el salón de la mesa",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (capacidad < 1) {
+            JOptionPane.showMessageDialog(this, "La capacidad debe ser un número mayor que 0",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                //-- Del combo "2 - Terraza" se saca el id 2
+                int idSalon = Integer.parseInt(cmbSalon.getSelectedItem().toString().split(" - ")[0]);
+
+                int id;
+                int indice = -1;                                   //-- -1 = mesa nueva
+                if (txtId.getText().trim().equals("")) {
+                    id = misMetodos.siguienteMesa();
+                } else {
+                    id = Integer.parseInt(txtId.getText().trim());
+                    indice = misMetodos.buscarMesa(id);
+                }
+
+                if (!txtId.getText().trim().equals("") && indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe una mesa con el Id " + id
+                            + ".\nPara registrar una nueva, deje el Id vacío.",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else if (misMetodos.existeNombreMesa(nombre, idSalon, id)) {
+                    JOptionPane.showMessageDialog(this, "Ya existe una mesa con ese nombre en este salón",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    //-- Posición en el plano: nueva = sin ubicar; editada = la que ya tenía
+                    int posX = -1;
+                    int posY = -1;
+                    if (indice != -1) {
+                        ObjMesa anterior = misMetodos.buscarObjMesa(id);
+                        posX = anterior.getPosX();
+                        posY = anterior.getPosY();
+                    }
+
+                    ObjMesa mes = new ObjMesa(id, idSalon, nombre, capacidad,
+                            posX, posY, cmbEstado.getSelectedIndex());
+                    if (indice == -1) {
+                        almacen.agregarMesa(mes);
+                    } else {
+                        almacen.editarMesa(indice, mes);
+                    }
+                    arch.escribeMesas();
+                    mostrarTabla();
+                    limpiar();
+                    JOptionPane.showMessageDialog(this, "Mesa guardada",
+                            "Guardar", JOptionPane.INFORMATION_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Guardar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Seleccione o busque la mesa que desea borrar",
+                    "Borrar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                int indice = misMetodos.buscarMesa(id);
+                if (indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe una mesa con el Id " + id,
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    int respuesta = JOptionPane.showConfirmDialog(this,
+                            "¿Desea borrar la mesa " + txtNombre.getText() + "?",
+                            "Borrar", JOptionPane.YES_NO_OPTION);
+                    if (respuesta == JOptionPane.YES_OPTION) {
+                        almacen.quitarMesa(indice);
+                        arch.escribeMesas();
+                        mostrarTabla();
+                        limpiar();
+                    }
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Borrar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
