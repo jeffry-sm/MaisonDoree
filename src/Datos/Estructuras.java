@@ -2,6 +2,7 @@ package Datos;
 
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.DefaultComboBoxModel;
 
 /**
  * Guarda en memoria las listas del sistema y arma las tablas para mostrarlas.
@@ -120,6 +121,18 @@ public class Estructuras {
                 sal.getNombreEstado()
             };
             modelo.addRow(fila);
+        }
+        return modelo;
+    }
+    
+    //-- Arma las opciones del combo con los salones activos ("id - nombre")
+    public DefaultComboBoxModel<String> mostrarSalonesActivos() {
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (int i = 0; i < listaSalones.size(); i++) {
+            if (listaSalones.get(i).getEstado() == 0) {
+                modelo.addElement(listaSalones.get(i).getId() + " - " +
+                                  listaSalones.get(i).getNombre());
+            }
         }
         return modelo;
     }
