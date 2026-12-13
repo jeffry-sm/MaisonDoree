@@ -17,6 +17,7 @@ public class Estructuras {
     static ArrayList<ObjCliente> listaClientes = new ArrayList<>();
     static ArrayList<ObjSalon> listaSalones = new ArrayList<>();
     static ArrayList<ObjMesa> listaMesas = new ArrayList<>();
+    static ArrayList<ObjInsumo> listaInsumos = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -184,4 +185,53 @@ public class Estructuras {
         }
         return modelo;
     }
+    
+    //------------------------ INSUMOS -------------------------------
+
+    public void agregarInsumo(ObjInsumo miInsumo) {
+        listaInsumos.add(miInsumo);
+    }
+
+    public void editarInsumo(int indice, ObjInsumo miInsumo) {
+        listaInsumos.set(indice, miInsumo);
+    }
+
+    public void quitarInsumo(int indice) {
+        listaInsumos.remove(indice);
+    }
+
+    public ArrayList<ObjInsumo> listarInsumos() {
+        return new ArrayList<>(listaInsumos);
+    }
+    
+    public DefaultTableModel mostrarInsumos() {
+        String[] titulos = {"Id", "Código", "Descripción", "Existencia", "Costo", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaInsumos.size(); i++) {
+            ObjInsumo ins = listaInsumos.get(i);
+
+            //-- Estado: inactivo, por agotarse o activo
+            String estado;
+            if (ins.getEstado() == 1) {
+                estado = "Inactivo";
+            } else if (ins.estaPorAgotarse()) {
+                estado = "Por agotarse";
+            } else {
+                estado = "Activo";
+            }
+
+            Object[] fila = {
+                ins.getId(),
+                ins.getCodigo(),
+                ins.getDescripcion(),
+                String.format("%.2f", ins.getExistencia()) + " " + ins.getNombreUnidad(),
+                "₡" + String.format("%.2f", ins.getCosto()),
+                estado
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
+    
 }
