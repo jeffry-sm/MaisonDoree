@@ -100,6 +100,18 @@ public class PnlInsumos extends javax.swing.JPanel {
         cmbUnidad.setSelectedIndex(ins.getUnidad());
         cmbEstado.setSelectedIndex(ins.getEstado());
     }
+    
+    //-- Devuelve el número decimal de un campo, o -1 si no es un número válido
+    private double leerDecimal(javax.swing.JTextField campo) {
+        double numero;
+        try {
+            String texto = campo.getText().trim().replace(",", ".");
+            numero = Double.parseDouble(texto);
+        } catch (NumberFormatException ex) {
+            numero = -1;                            //-- No es un número
+        }
+        return numero;
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -384,11 +396,101 @@ public class PnlInsumos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        String codigo = txtCodigo.getText().trim();
+        String descripcion = txtDescripcion.getText().trim();
+        double costo = leerDecimal(txtCosto);
+        double minimo = leerDecimal(txtMinimo);
+
+        if (codigo.equals("") || descripcion.equals("")) {
+            JOptionPane.showMessageDialog(this, "Complete el código y la descripción",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if ((codigo + descripcion + txtMarca.getText()).contains(";")) {
+            JOptionPane.showMessageDialog(this, "Los datos no pueden contener punto y coma (;)",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (costo <= 0) {
+            JOptionPane.showMessageDialog(this, "El costo debe ser un número mayor que 0",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (minimo < 0) {
+            JOptionPane.showMessageDialog(this, "El mínimo debe ser un número igual o mayor que 0",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id;
+                int indice = -1;                                   //-- -1 = insumo nuevo
+                if (txtId.getText().trim().equals("")) {
+                    id = misMetodos.siguienteInsumo();
+                } else {
+                    id = Integer.parseInt(txtId.getText().trim());
+                    indice = misMetodos.buscarInsumo(id);
+                }
+
+                if (!txtId.getText().trim().equals("") && indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un insumo con el Id " + id
+                            + ".\nPara registrar uno nuevo, deje el Id vacío.",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else if (misMetodos.existeCodigoInsumo(codigo, id)) {
+                    JOptionPane.showMessageDialog(this, "Ya existe un insumo con ese código",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    //-- Existencia: nuevo = 0; editado = la que ya tenía (no se escribe a mano)
+                    double existencia = 0;
+                    if (indice != -1) {
+                        existencia = misMetodos.buscarObjInsumo(id).getExistencia();
+                    }
+
+                    String marca = txtMarca.getText().trim();
+                    if (marca.equals("")) {
+                        marca = "-";
+                    }
+
+                    ObjInsumo ins = new ObjInsumo(id, codigo, descripcion, marca,
+                            cmbUnidad.getSelectedIndex(), costo, existencia, minimo,
+                            cmbEstado.getSelectedIndex());
+                    if (indice == -1) {
+                        almacen.agregarInsumo(ins);
+                    } else {
+                        almacen.editarInsumo(indice, ins);
+                    }
+                    arch.escribeInsumos();
+                    mostrarTabla();
+                    limpiar();
+                    JOptionPane.showMessageDialog(this, "Insumo guardado",
+                            "Guardar", JOptionPane.INFORMATION_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Guardar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Seleccione o busque el insumo que desea borrar",
+                    "Borrar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                int indice = misMetodos.buscarInsumo(id);
+                if (indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un insumo con el Id " + id,
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    int respuesta = JOptionPane.showConfirmDialog(this,
+                            "¿Desea borrar el insumo " + txtDescripcion.getText() + "?",
+                            "Borrar", JOptionPane.YES_NO_OPTION);
+                    if (respuesta == JOptionPane.YES_OPTION) {
+                        almacen.quitarInsumo(indice);
+                        arch.escribeInsumos();
+                        mostrarTabla();
+                        limpiar();
+                    }
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Borrar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
