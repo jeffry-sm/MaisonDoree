@@ -5,6 +5,7 @@ import Datos.ObjUsuario;
 import Datos.ObjCliente;
 import Datos.ObjSalon;
 import Datos.ObjMesa;
+import Datos.ObjInsumo;
 import java.util.ArrayList;
 
 /**
@@ -260,5 +261,58 @@ public class Metodos {
         return tiene;
     }
     
+    //------------------------ INSUMOS -------------------------------
+    
+    //-- Devuelve el id que le corresponde a un Insumo nuevo
+    public int siguienteInsumo() {
+        int mayor = 0;
+        ArrayList<ObjInsumo> misInsumos = almacen.listarInsumos();
+        for (int i = 0; i < misInsumos.size(); i++) {
+            if (misInsumos.get(i).getId() > mayor) {
+                mayor = misInsumos.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+
+    //-- Devuelve la POSICIÓN del Insumo en la lista, o -1 si no existe
+    public int buscarInsumo(int id) {
+        int resultado = -1;
+        ArrayList<ObjInsumo> misInsumos = almacen.listarInsumos();
+        for (int i = 0; i < misInsumos.size(); i++) {
+            if (misInsumos.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+
+    //-- Devuelve el Insumo con ese id, o null si no existe
+    public ObjInsumo buscarObjInsumo(int id) {
+        ObjInsumo resultado = null;
+        ArrayList<ObjInsumo> misInsumos = almacen.listarInsumos();
+        for (int i = 0; i < misInsumos.size(); i++) {
+            if (misInsumos.get(i).getId() == id) {
+                resultado = misInsumos.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- ¿Otro insumo (con distinto id) ya tiene ese código?
+    public boolean existeCodigoInsumo(String codigo, int id) {
+        boolean existe = false;
+        ArrayList<ObjInsumo> misInsumos = almacen.listarInsumos();
+        for (int i = 0; i < misInsumos.size(); i++) {
+            if (misInsumos.get(i).getCodigo().equalsIgnoreCase(codigo)
+                    && misInsumos.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
+    }
 
 }
