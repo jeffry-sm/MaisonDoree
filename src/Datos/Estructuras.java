@@ -18,6 +18,8 @@ public class Estructuras {
     static ArrayList<ObjSalon> listaSalones = new ArrayList<>();
     static ArrayList<ObjMesa> listaMesas = new ArrayList<>();
     static ArrayList<ObjInsumo> listaInsumos = new ArrayList<>();
+    static ArrayList<ObjProducto> listaProductos = new ArrayList<>();
+    static ArrayList<ObjReceta> listaRecetas = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -230,6 +232,97 @@ public class Estructuras {
                 estado
             };
             modelo.addRow(fila);
+        }
+        return modelo;
+    }
+    
+    //------------------------ PRODUCTOS -------------------------------
+
+    public void agregarProducto(ObjProducto miProducto) {
+        listaProductos.add(miProducto);
+    }
+
+    public void editarProducto(int indice, ObjProducto miProducto) {
+        listaProductos.set(indice, miProducto);
+    }
+
+    public void quitarProducto(int indice) {
+        listaProductos.remove(indice);
+    }
+
+    public ArrayList<ObjProducto> listarProductos() {
+        return new ArrayList<>(listaProductos);
+    }
+
+    public DefaultTableModel mostrarProductos() {
+        String[] titulos = {"Id", "Código", "Nombre", "Categoría", "Precio", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaProductos.size(); i++) {
+            ObjProducto pro = listaProductos.get(i);
+            Object[] fila = {
+                pro.getId(),
+                pro.getCodigo(),
+                pro.getNombre(),
+                pro.getNombreCategoria(),
+                "₡" + String.format("%.2f", pro.getPrecio()),
+                pro.getNombreEstado()
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
+    
+    //------------------------ RECETAS -------------------------------
+
+    public void agregarReceta(ObjReceta miReceta) {
+        listaRecetas.add(miReceta);
+    }
+
+    public void quitarReceta(int indice) {
+        listaRecetas.remove(indice);
+    }
+
+    public ArrayList<ObjReceta> listarRecetas() {
+        return new ArrayList<>(listaRecetas);
+    }
+    
+    //-- Devuelve el insumo con ese id (uso interno para las tablas), o null
+    private ObjInsumo insumoPorId(int idInsumo) {
+        ObjInsumo resultado = null;
+        for (int i = 0; i < listaInsumos.size(); i++) {
+            if (listaInsumos.get(i).getId() == idInsumo) {
+                resultado = listaInsumos.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Arma la tabla con los renglones de la receta de UN producto
+    public DefaultTableModel mostrarReceta(int idProducto) {
+        String[] titulos = {"Línea", "Id", "Insumo", "Cantidad", "Unidad"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaRecetas.size(); i++) {
+            ObjReceta rec = listaRecetas.get(i);
+            if (rec.getIdProducto() == idProducto) {            //-- Solo los de este producto
+                ObjInsumo ins = insumoPorId(rec.getIdInsumo());
+                String nombre = "(insumo borrado)";
+                String unidad = "";
+                if (ins != null) {
+                    nombre = ins.getDescripcion();
+                    unidad = ins.getNombreUnidad();
+                }
+                Object[] fila = {
+                    rec.getIdLinea(),
+                    rec.getIdInsumo(),
+                    nombre,
+                    rec.getCantidad(),          //-- Número tal cual (se vuelve a leer al guardar)
+                    unidad
+                };
+                modelo.addRow(fila);
+            }
         }
         return modelo;
     }
