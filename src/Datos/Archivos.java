@@ -321,7 +321,7 @@ public class Archivos {
 
             while (linea != null) {
                 segmento = linea.split(";");
-                if (!segmento[0].equals("")) {              
+                if (!segmento[0].equals("")) {                  //-- Ignora líneas vacías
                     ObjInsumo ins = new ObjInsumo(
                             Integer.parseInt(segmento[0]),      //-- id
                             segmento[1],                        //-- codigo
@@ -334,6 +334,118 @@ public class Archivos {
                             Integer.parseInt(segmento[8])       //-- estado
                     );
                     almacen.agregarInsumo(ins);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //------------------------ PRODUCTOS -------------------------------
+
+    //-- Reescribe Productos.txt con el contenido actual de la lista
+    public void escribeProductos() {
+        limpiarArchivos("Productos");
+        try {
+            FileWriter escritor = new FileWriter("Productos.txt", true);
+            ArrayList<ObjProducto> miLista = almacen.listarProductos();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjProducto pro = miLista.get(i);
+                String linea = pro.getId() + ";" +
+                               pro.getCodigo() + ";" +
+                               pro.getNombre() + ";" +
+                               pro.getCategoria() + ";" +
+                               pro.getPrecio() + ";" +
+                               pro.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Productos.txt y carga cada línea en la lista
+    public void leerProductos() {
+        try {
+            FileReader miArchivo = new FileReader("Productos.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {                  //-- Ignora líneas vacías     
+                    ObjProducto pro = new ObjProducto(
+                            Integer.parseInt(segmento[0]),      //-- id
+                            segmento[1],                        //-- codigo
+                            segmento[2],                        //-- nombre
+                            Integer.parseInt(segmento[3]),      //-- categoria
+                            Double.parseDouble(segmento[4]),    //-- precio
+                            Integer.parseInt(segmento[5])       //-- estado
+                    );
+                    almacen.agregarProducto(pro);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+   
+    //------------------------ RECETAS -------------------------------
+
+    //-- Reescribe Recetas.txt con todos los renglones de todas las recetas
+    public void escribeRecetas() {
+        limpiarArchivos("Recetas");
+        try {
+            FileWriter escritor = new FileWriter("Recetas.txt", true);
+            ArrayList<ObjReceta> miLista = almacen.listarRecetas();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjReceta rec = miLista.get(i);
+                String linea = rec.getIdProducto() + ";" +
+                               rec.getIdLinea() + ";" +
+                               rec.getIdInsumo() + ";" +
+                               rec.getCantidad() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Recetas.txt y carga cada línea en la lista
+    public void leerRecetas() {
+        try {
+            FileReader miArchivo = new FileReader("Recetas.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {                  //-- Ignora líneas vacías
+                    ObjReceta rec = new ObjReceta(
+                            Integer.parseInt(segmento[0]),      //-- idProducto
+                            Integer.parseInt(segmento[1]),      //-- idLinea
+                            Integer.parseInt(segmento[2]),      //-- idInsumo
+                            Double.parseDouble(segmento[3])     //-- cantidad
+                    );
+                    almacen.agregarReceta(rec);
                 }
                 linea = lector.readLine();
             }
