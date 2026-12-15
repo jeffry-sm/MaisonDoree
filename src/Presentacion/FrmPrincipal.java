@@ -474,6 +474,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
     private void btnInsumosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsumosActionPerformed
         seleccionarOpcion(btnInsumos, "Almacén › Inventario › Insumos");
+        mostrarPanel(new PnlInsumos());
     }//GEN-LAST:event_btnInsumosActionPerformed
 
     private void btnIngresosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresosActionPerformed
