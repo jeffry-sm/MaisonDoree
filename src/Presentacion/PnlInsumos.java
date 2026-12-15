@@ -72,6 +72,34 @@ public class PnlInsumos extends javax.swing.JPanel {
 
         lblContador.setText(texto + " · " + textoActivos + " · " + porAgotarse + " por agotarse");
     }
+    
+    //-- Deja la tarjeta vacía, lista para un insumo nuevo
+    private void limpiar() {
+        txtId.setText("");
+        txtCodigo.setText("");
+        txtDescripcion.setText("");
+        txtMarca.setText("");
+        txtCosto.setText("");
+        txtMinimo.setText("");
+        txtExistencia.setText("0.00");          //-- Un insumo nuevo empieza sin existencia
+        cmbUnidad.setSelectedIndex(0);
+        cmbEstado.setSelectedIndex(0);
+        tblInsumos.clearSelection();
+        txtId.requestFocus();
+    }
+    
+    //-- Llena la tarjeta con los datos de un insumo
+    private void cargarInsumo(ObjInsumo ins) {
+        txtId.setText(String.valueOf(ins.getId()));
+        txtCodigo.setText(ins.getCodigo());
+        txtDescripcion.setText(ins.getDescripcion());
+        txtMarca.setText(ins.getMarca());
+        txtCosto.setText(String.valueOf(ins.getCosto()));
+        txtMinimo.setText(String.valueOf(ins.getMinimo()));
+        txtExistencia.setText(String.format("%.2f", ins.getExistencia()) + " " + ins.getNombreUnidad());
+        cmbUnidad.setSelectedIndex(ins.getUnidad());
+        cmbEstado.setSelectedIndex(ins.getEstado());
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -335,7 +363,24 @@ public class PnlInsumos extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite el Id que desea buscar",
+                    "Buscar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                ObjInsumo ins = misMetodos.buscarObjInsumo(id);
+                if (ins == null) {
+                    JOptionPane.showMessageDialog(this, "No existe un insumo con el Id " + id,
+                            "Buscar", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    cargarInsumo(ins);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Buscar", JOptionPane.WARNING_MESSAGE);
+            }
+        }      
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
@@ -347,11 +392,13 @@ public class PnlInsumos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
-        
+        limpiar();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void tblInsumosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblInsumosMouseClicked
-        
+        int fila = tblInsumos.getSelectedRow();
+        int id = Integer.parseInt(tblInsumos.getValueAt(fila, 0).toString());
+        cargarInsumo(misMetodos.buscarObjInsumo(id));
     }//GEN-LAST:event_tblInsumosMouseClicked
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
