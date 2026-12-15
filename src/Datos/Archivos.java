@@ -280,5 +280,69 @@ public class Archivos {
                     "Atención", JOptionPane.ERROR_MESSAGE);
         }
     }
+    
+    //------------------------ INSUMOS -------------------------------
+
+    //-- Reescribe Insumos.txt con el contenido actual de la lista
+    public void escribeInsumos() {
+        limpiarArchivos("Insumos");
+        try {
+            FileWriter escritor = new FileWriter("Insumos.txt", true);
+            ArrayList<ObjInsumo> miLista = almacen.listarInsumos();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjInsumo ins = miLista.get(i);
+                String linea = ins.getId() + ";" +
+                               ins.getCodigo() + ";" +
+                               ins.getDescripcion() + ";" +
+                               ins.getMarca() + ";" +
+                               ins.getUnidad() + ";" +
+                               ins.getCosto() + ";" +
+                               ins.getExistencia() + ";" +
+                               ins.getMinimo() + ";" +
+                               ins.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Insumos.txt y carga cada línea en la lista
+    public void leerInsumos() {
+        try {
+            FileReader miArchivo = new FileReader("Insumos.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {              
+                    ObjInsumo ins = new ObjInsumo(
+                            Integer.parseInt(segmento[0]),      //-- id
+                            segmento[1],                        //-- codigo
+                            segmento[2],                        //-- descripcion
+                            segmento[3],                        //-- marca
+                            Integer.parseInt(segmento[4]),      //-- unidad
+                            Double.parseDouble(segmento[5]),    //-- costo
+                            Double.parseDouble(segmento[6]),    //-- existencia
+                            Double.parseDouble(segmento[7]),    //-- minimo
+                            Integer.parseInt(segmento[8])       //-- estado
+                    );
+                    almacen.agregarInsumo(ins);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
           
     }
