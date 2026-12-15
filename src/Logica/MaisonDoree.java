@@ -23,6 +23,7 @@ public class MaisonDoree {
         arch.crearArchivos("Clientes");
         arch.crearArchivos("Salones");
         arch.crearArchivos("Mesas");
+        arch.crearArchivos("Insumos");
     }
 
     //-- Carga en las listas lo que hay en los archivos
@@ -30,7 +31,8 @@ public class MaisonDoree {
         arch.leerUsuarios();
         arch.leerClientes();
         arch.leerSalones();   
-        arch.leerMesas();           
+        arch.leerMesas(); 
+        arch.leerInsumos();                 
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar
