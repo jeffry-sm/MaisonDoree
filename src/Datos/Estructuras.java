@@ -3,6 +3,7 @@ package Datos;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.DefaultComboBoxModel;
+import java.text.SimpleDateFormat;
 
 /**
  * Guarda en memoria las listas del sistema y arma las tablas para mostrarlas.
@@ -20,6 +21,8 @@ public class Estructuras {
     static ArrayList<ObjInsumo> listaInsumos = new ArrayList<>();
     static ArrayList<ObjProducto> listaProductos = new ArrayList<>();
     static ArrayList<ObjReceta> listaRecetas = new ArrayList<>();
+    static ArrayList<ObjIngreso> listaIngresos = new ArrayList<>();
+    static ArrayList<ObjDetalleIngreso> listaDetalleIngresos = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -332,6 +335,92 @@ public class Estructuras {
                     nombre,
                     rec.getCantidad(),          //-- Número tal cual (se vuelve a leer al guardar)
                     unidad
+                };
+                modelo.addRow(fila);
+            }
+        }
+        return modelo;
+    }
+    
+    //------------------------ INGRESOS -------------------------------
+
+    public void agregarIngreso(ObjIngreso miIngreso) {
+        listaIngresos.add(miIngreso);
+    }
+
+    public void editarIngreso(int indice, ObjIngreso miIngreso) {
+        listaIngresos.set(indice, miIngreso);              //-- Solo para anular
+    }
+
+    public ArrayList<ObjIngreso> listarIngresos() {
+        return new ArrayList<>(listaIngresos);
+    }
+    
+    public DefaultTableModel mostrarIngresos() {
+        String[] titulos = {"Id", "Fecha", "Proveedor", "Factura", "Total", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+
+        for (int i = listaIngresos.size() - 1; i >= 0; i--) {           //-- Del más reciente al más viejo
+            ObjIngreso ing = listaIngresos.get(i);
+            Object[] fila = {
+                ing.getId(),
+                formato.format(ing.getFecha()),
+                ing.getProveedor(),
+                ing.getFactura(),
+                "₡" + String.format("%.2f", totalIngreso(ing.getId())),
+                ing.getNombreEstado()
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
+
+    //------------------------ DETALLE DE INGRESOS -------------------------------
+
+    public void agregarDetalleIngreso(ObjDetalleIngreso miDetalle) {
+        listaDetalleIngresos.add(miDetalle);
+    }
+
+    public ArrayList<ObjDetalleIngreso> listarDetalleIngresos() {
+        return new ArrayList<>(listaDetalleIngresos);
+    }
+    
+    //-- Suma los subtotales de los renglones de un ingreso
+    public double totalIngreso(int idIngreso) {
+        double total = 0;
+        for (int i = 0; i < listaDetalleIngresos.size(); i++) {
+            ObjDetalleIngreso det = listaDetalleIngresos.get(i);
+            if (det.getIdIngreso() == idIngreso) {
+                total = total + det.getSubtotal();
+            }
+        }
+        return total;
+    }
+    
+    //-- Arma la tabla con los renglones de UN ingreso
+    public DefaultTableModel mostrarDetalleIngreso(int idIngreso) {
+        String[] titulos = {"Línea", "Id", "Insumo", "Cantidad", "Unidad", "Costo", "Subtotal"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaDetalleIngresos.size(); i++) {
+            ObjDetalleIngreso det = listaDetalleIngresos.get(i);
+            if (det.getIdIngreso() == idIngreso) {
+                ObjInsumo ins = insumoPorId(det.getIdInsumo());
+                String nombre = "(insumo borrado)";
+                String unidad = "";
+                if (ins != null) {
+                    nombre = ins.getDescripcion();
+                    unidad = ins.getNombreUnidad();
+                }
+                Object[] fila = {
+                    det.getIdLinea(),
+                    det.getIdInsumo(),
+                    nombre,
+                    det.getCantidad(),                          //-- Sin formato (se vuelve a leer)
+                    unidad,
+                    det.getCosto(),                             //-- Sin formato (se vuelve a leer)
+                    String.format("%.2f", det.getSubtotal())    //-- Solo se muestra
                 };
                 modelo.addRow(fila);
             }
