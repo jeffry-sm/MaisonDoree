@@ -492,7 +492,24 @@ public class PnlProductos extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Digite el Id que desea buscar",
+                    "Buscar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                ObjProducto pro = misMetodos.buscarObjProducto(id);
+                if (pro == null) {
+                    JOptionPane.showMessageDialog(this, "No existe un producto con el Id " + id,
+                            "Buscar", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    cargarProducto(pro);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Buscar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
