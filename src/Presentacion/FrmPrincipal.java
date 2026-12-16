@@ -483,6 +483,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
     private void btnProductosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProductosActionPerformed
         seleccionarOpcion(btnProductos, "Almacén › Productos");
+        mostrarPanel(new PnlProductos());
     }//GEN-LAST:event_btnProductosActionPerformed
 
     private void btnMesasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMesasActionPerformed

@@ -236,6 +236,18 @@ public class Estructuras {
         return modelo;
     }
     
+    //-- Arma las opciones del combo con los insumos activos ("id - descripción")
+    public DefaultComboBoxModel<String> mostrarInsumosActivos() {
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (int i = 0; i < listaInsumos.size(); i++) {
+            if (listaInsumos.get(i).getEstado() == 0) {
+                modelo.addElement(listaInsumos.get(i).getId() + " - " +
+                                  listaInsumos.get(i).getDescripcion());
+            }
+        }
+        return modelo;
+    }
+    
     //------------------------ PRODUCTOS -------------------------------
 
     public void agregarProducto(ObjProducto miProducto) {
