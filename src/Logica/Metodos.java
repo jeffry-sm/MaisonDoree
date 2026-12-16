@@ -6,6 +6,8 @@ import Datos.ObjCliente;
 import Datos.ObjSalon;
 import Datos.ObjMesa;
 import Datos.ObjInsumo;
+import Datos.ObjProducto;
+import Datos.ObjReceta;
 import java.util.ArrayList;
 
 /**
@@ -13,6 +15,7 @@ import java.util.ArrayList;
  *
  * @author Jeffry SM
  */
+
 public class Metodos {
 
     Estructuras almacen = new Estructuras();
@@ -314,5 +317,101 @@ public class Metodos {
         }
         return existe;
     }
+    
+    //------------------------ PRODUCTOS -------------------------------
+    
+    //-- Devuelve el id que le corresponde a un producto nuevo
+    public int siguienteProducto() {
+        int mayor = 0;
+        ArrayList<ObjProducto> misProductos = almacen.listarProductos();
+        for (int i = 0; i < misProductos.size(); i++) {
+            if (misProductos.get(i).getId() > mayor) {
+                mayor = misProductos.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+    
+    //-- Devuelve la POSICIÓN del Producto en la lista, o -1 si no existe
+    public int buscarProducto(int id) {
+        int resultado = -1;
+        ArrayList<ObjProducto> misProductos = almacen.listarProductos();
+        for (int i = 0; i < misProductos.size(); i++) {
+            if (misProductos.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Devuelve el Producto con ese id, o null si no existe
+    public ObjProducto buscarObjProducto(int id) {
+        ObjProducto resultado = null;
+        ArrayList<ObjProducto> misProductos = almacen.listarProductos();
+        for (int i = 0; i < misProductos.size(); i++) {
+            if (misProductos.get(i).getId() == id) {
+                resultado = misProductos.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- ¿Otro Producto (con distinto id) ya tiene ese código?
+    public boolean existeCodigoProducto(String codigo, int id) {
+        boolean existe = false;
+        ArrayList<ObjProducto> misProductos = almacen.listarProductos();
+        for (int i = 0; i < misProductos.size(); i++) {
+            if (misProductos.get(i).getCodigo().equalsIgnoreCase(codigo)
+                    && misProductos.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
+    }
+    
+    //------------------------ RECETAS -------------------------------
 
+    //-- Calcula el costo de un producto sumando el costo de cada insumo de su receta
+    public double costoProducto(int idProducto) {
+        double costo = 0;
+        ArrayList<ObjReceta> misRecetas = almacen.listarRecetas();
+        for (int i = 0; i < misRecetas.size(); i++) {
+            ObjReceta rec = misRecetas.get(i);
+            if (rec.getIdProducto() == idProducto) {                   //-- Solo su receta
+                ObjInsumo ins = buscarObjInsumo(rec.getIdInsumo());
+                if (ins != null) {
+                    costo = costo + rec.getCantidad() * ins.getCosto();
+                }
+            }
+        }
+        return costo;
+    }
+    
+    //-- Devuelve el porcentaje del precio que queda como ganancia
+    public double gananciaProducto(int idProducto) {
+        double ganancia = 0;
+        ObjProducto pro = buscarObjProducto(idProducto);
+        if (pro != null && pro.getPrecio() > 0) {
+            double costo = costoProducto(idProducto);
+            ganancia = (pro.getPrecio() - costo) / pro.getPrecio() * 100;
+        }
+        return ganancia;
+    }
+    
+    //-- ¿El insumo aparece en la receta de algún producto?
+    public boolean insumoEnReceta(int idInsumo) {
+        boolean esta = false;
+        ArrayList<ObjReceta> misRecetas = almacen.listarRecetas();
+        for (int i = 0; i < misRecetas.size(); i++) {
+            if (misRecetas.get(i).getIdInsumo() == idInsumo) {
+                esta = true;
+                break;
+            }
+        }
+        return esta;
+    }
+    
 }
