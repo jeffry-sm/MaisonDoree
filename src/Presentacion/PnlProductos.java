@@ -160,6 +160,16 @@ public class PnlProductos extends javax.swing.JPanel {
             lblGanancia.setText("—");                   //-- Sin precio no hay ganancia
         }
     }
+    
+    //-- Quita de la lista todos los renglones de la receta de un producto
+    private void quitarRecetaDe(int idProducto) {
+        java.util.ArrayList<ObjReceta> misRecetas = almacen.listarRecetas();
+        for (int i = misRecetas.size() - 1; i >= 0; i--) {         //-- Hacia atrás
+            if (misRecetas.get(i).getIdProducto() == idProducto) {
+                almacen.quitarReceta(i);
+            }
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -486,11 +496,107 @@ public class PnlProductos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        String codigo = txtCodigo.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        double precio = leerDecimal(txtPrecio);
+
+        if (codigo.equals("") || nombre.equals("")) {
+            JOptionPane.showMessageDialog(this, "Complete el código y el nombre",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if ((codigo + nombre).contains(";")) {
+            JOptionPane.showMessageDialog(this, "Los datos no pueden contener punto y coma (;)",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (precio <= 0) {
+            JOptionPane.showMessageDialog(this, "El precio debe ser un número mayor que 0",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (tblReceta.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "La receta debe tener al menos un insumo",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id;
+                int indice = -1;                                   //-- -1 = producto nuevo
+                if (txtId.getText().trim().equals("")) {
+                    id = misMetodos.siguienteProducto();
+                } else {
+                    id = Integer.parseInt(txtId.getText().trim());
+                    indice = misMetodos.buscarProducto(id);
+                }
+
+                if (!txtId.getText().trim().equals("") && indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un producto con el Id " + id
+                            + ".\nPara registrar uno nuevo, deje el Id vacío.",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else if (misMetodos.existeCodigoProducto(codigo, id)) {
+                    JOptionPane.showMessageDialog(this, "Ya existe un producto con ese código",
+                            "Guardar", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    //-- 2. El maestro
+                    ObjProducto pro = new ObjProducto(id, codigo, nombre,
+                            cmbCategoria.getSelectedIndex(), precio, cmbEstado.getSelectedIndex());
+                    if (indice == -1) {
+                        almacen.agregarProducto(pro);
+                    } else {
+                        almacen.editarProducto(indice, pro);
+                    }
+
+                    //-- 3. Quitar la receta vieja
+                    quitarRecetaDe(id);
+
+                    //-- 4. Crear la receta nueva desde la tabla borrador
+                    for (int fila = 0; fila < tblReceta.getRowCount(); fila++) {
+                        int idInsumo = Integer.parseInt(tblReceta.getValueAt(fila, 1).toString());
+                        double cantidad = Double.parseDouble(tblReceta.getValueAt(fila, 3).toString());
+                        ObjReceta rec = new ObjReceta(id, fila + 1, idInsumo, cantidad);
+                        almacen.agregarReceta(rec);
+                    }
+
+                    //-- 5. Los dos archivos
+                    arch.escribeProductos();
+                    arch.escribeRecetas();
+                    mostrarTabla();
+                    limpiar();
+                    JOptionPane.showMessageDialog(this, "Producto guardado",
+                            "Guardar", JOptionPane.INFORMATION_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Guardar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
-        
+        if (txtId.getText().trim().equals("")) {
+            JOptionPane.showMessageDialog(this, "Seleccione o busque el producto que desea borrar",
+                    "Borrar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            try {
+                int id = Integer.parseInt(txtId.getText().trim());
+                int indice = misMetodos.buscarProducto(id);
+                if (indice == -1) {
+                    JOptionPane.showMessageDialog(this, "No existe un producto con el Id " + id,
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                }
+                //-- PENDIENTE: no borrar si el producto ya se vendió (cuando exista Facturar)
+                else {
+                    int respuesta = JOptionPane.showConfirmDialog(this,
+                            "¿Desea borrar el producto " + txtNombre.getText() + " y su receta?",
+                            "Borrar", JOptionPane.YES_NO_OPTION);
+                    if (respuesta == JOptionPane.YES_OPTION) {
+                        almacen.quitarProducto(indice);
+                        quitarRecetaDe(id);                 //-- En cascada: el detalle se va con el maestro
+                        arch.escribeProductos();
+                        arch.escribeRecetas();
+                        mostrarTabla();
+                        limpiar();
+                    }
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "El Id debe ser un número",
+                        "Borrar", JOptionPane.WARNING_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
