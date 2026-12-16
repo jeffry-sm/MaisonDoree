@@ -475,6 +475,10 @@ public class PnlInsumos extends javax.swing.JPanel {
                 if (indice == -1) {
                     JOptionPane.showMessageDialog(this, "No existe un insumo con el Id " + id,
                             "Borrar", JOptionPane.WARNING_MESSAGE);
+                } else if (misMetodos.insumoEnReceta(id)) {
+                    JOptionPane.showMessageDialog(this, "No se puede borrar el insumo: está en la receta de uno o más productos.\n"
+                            + "Quítelo de esas recetas primero, o márquelo como Inactivo.",
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
                 } else {
                     int respuesta = JOptionPane.showConfirmDialog(this,
                             "¿Desea borrar el insumo " + txtDescripcion.getText() + "?",
