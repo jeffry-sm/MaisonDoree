@@ -121,6 +121,45 @@ public class PnlProductos extends javax.swing.JPanel {
         ajustarColumnas();
         mostrarCostoGuardado(pro.getId());
     }
+    
+     //-- Devuelve el contenido (modelo) de la tabla de la receta, para cambiarlo
+    private DefaultTableModel modeloReceta() {
+        return (DefaultTableModel) tblReceta.getModel();
+    }
+    
+    //-- Devuelve el número decimal de un campo, o -1 si no es un número válido
+    private double leerDecimal(javax.swing.JTextField campo) {
+        double numero;
+        try {
+            String texto = campo.getText().trim().replace(",", ".");
+            numero = Double.parseDouble(texto);
+        } catch (NumberFormatException ex) {
+            numero = -1;                            //-- No es un número
+        }
+        return numero;
+    }
+    
+    //-- Calcula el costo y la ganancia con lo que hay AHORA en la tabla (aunque no esté guardado)
+    private void mostrarCostoBorrador() {
+        double costo = 0;
+        for (int i = 0; i < tblReceta.getRowCount(); i++) {
+            int idInsumo = Integer.parseInt(tblReceta.getValueAt(i, 1).toString());
+            double cantidad = Double.parseDouble(tblReceta.getValueAt(i, 3).toString());
+            ObjInsumo ins = misMetodos.buscarObjInsumo(idInsumo);
+            if (ins != null) {
+                costo = costo + cantidad * ins.getCosto();
+            }
+        }
+        lblCosto.setText("₡" + String.format("%.2f", costo));
+
+        double precio = leerDecimal(txtPrecio);
+        if (precio > 0) {
+            double ganancia = (precio - costo) / precio * 100;
+            lblGanancia.setText(String.format("%.1f", ganancia) + " %");
+        } else {
+            lblGanancia.setText("—");                   //-- Sin precio no hay ganancia
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -157,8 +196,6 @@ public class PnlProductos extends javax.swing.JPanel {
         btnBorrar = new javax.swing.JButton();
         btnLimpiar = new javax.swing.JButton();
         pnlReceta = new javax.swing.JPanel();
-        scrReceta = new javax.swing.JScrollPane();
-        tblReceta = new javax.swing.JTable();
         lblReceta = new javax.swing.JLabel();
         lblInsumo = new javax.swing.JLabel();
         cmbInsumo = new javax.swing.JComboBox<>();
@@ -166,6 +203,8 @@ public class PnlProductos extends javax.swing.JPanel {
         txtCantidad = new javax.swing.JTextField();
         btnAgregar = new javax.swing.JButton();
         btnQuitar = new javax.swing.JButton();
+        scrReceta = new javax.swing.JScrollPane();
+        tblReceta = new javax.swing.JTable();
         lblLista = new javax.swing.JLabel();
         scrProductos = new javax.swing.JScrollPane();
         tblProductos = new javax.swing.JTable();
@@ -205,13 +244,9 @@ public class PnlProductos extends javax.swing.JPanel {
         btnBuscar.setForeground(Tema.TARJETA);
         btnBuscar.setText("Buscar");
         btnBuscar.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnBuscar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnBuscar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnBuscar.setFocusPainted(false);
-        btnBuscar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnBuscarActionPerformed(evt);
-            }
-        });
+        btnBuscar.addActionListener(this::btnBuscarActionPerformed);
         pnlFormulario.add(btnBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(195, 34, 85, 28));
 
         lblCodigo.setFont(Tema.FUENTE_ETIQUETA);
@@ -256,6 +291,11 @@ public class PnlProductos extends javax.swing.JPanel {
         txtPrecio.setFont(Tema.FUENTE_NORMAL);
         txtPrecio.setForeground(Tema.TEXTO);
         txtPrecio.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(Tema.BORDE), javax.swing.BorderFactory.createEmptyBorder(0, 10, 0, 10)));
+        txtPrecio.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtPrecioFocusLost(evt);
+            }
+        });
         pnlFormulario.add(txtPrecio, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 178, 125, 28));
 
         lblEstado.setFont(Tema.FUENTE_ETIQUETA);
@@ -302,13 +342,9 @@ public class PnlProductos extends javax.swing.JPanel {
         btnGuardar.setForeground(Tema.TARJETA);
         btnGuardar.setText("Guardar");
         btnGuardar.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnGuardar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnGuardar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnGuardar.setFocusPainted(false);
-        btnGuardar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnGuardarActionPerformed(evt);
-            }
-        });
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
         pnlFormulario.add(btnGuardar, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 378, 260, 38));
 
         btnBorrar.setBackground(Tema.PELIGRO);
@@ -316,13 +352,9 @@ public class PnlProductos extends javax.swing.JPanel {
         btnBorrar.setForeground(Tema.TARJETA);
         btnBorrar.setText("Borrar");
         btnBorrar.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnBorrar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnBorrar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnBorrar.setFocusPainted(false);
-        btnBorrar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnBorrarActionPerformed(evt);
-            }
-        });
+        btnBorrar.addActionListener(this::btnBorrarActionPerformed);
         pnlFormulario.add(btnBorrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 426, 125, 34));
 
         btnLimpiar.setBackground(Tema.NEUTRO);
@@ -330,13 +362,9 @@ public class PnlProductos extends javax.swing.JPanel {
         btnLimpiar.setForeground(Tema.TARJETA);
         btnLimpiar.setText("Limpiar");
         btnLimpiar.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnLimpiar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnLimpiar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnLimpiar.setFocusPainted(false);
-        btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLimpiarActionPerformed(evt);
-            }
-        });
+        btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
         pnlFormulario.add(btnLimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(155, 426, 125, 34));
 
         add(pnlFormulario, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 80, 300, 510));
@@ -358,7 +386,6 @@ public class PnlProductos extends javax.swing.JPanel {
         cmbInsumo.setBackground(Tema.TARJETA);
         cmbInsumo.setFont(Tema.FUENTE_NORMAL);
         cmbInsumo.setForeground(Tema.TEXTO);
-        cmbInsumo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {  }));
         pnlReceta.add(cmbInsumo, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 58, 280, 28));
 
         lblCantidad.setFont(Tema.FUENTE_ETIQUETA);
@@ -377,13 +404,9 @@ public class PnlProductos extends javax.swing.JPanel {
         btnAgregar.setForeground(Tema.TARJETA);
         btnAgregar.setText("+");
         btnAgregar.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnAgregar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnAgregar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnAgregar.setFocusPainted(false);
-        btnAgregar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAgregarActionPerformed(evt);
-            }
-        });
+        btnAgregar.addActionListener(this::btnAgregarActionPerformed);
         pnlReceta.add(btnAgregar, new org.netbeans.lib.awtextra.AbsoluteConstraints(426, 58, 36, 28));
 
         btnQuitar.setBackground(Tema.PELIGRO);
@@ -391,13 +414,9 @@ public class PnlProductos extends javax.swing.JPanel {
         btnQuitar.setForeground(Tema.TARJETA);
         btnQuitar.setText("−");
         btnQuitar.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        btnQuitar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnQuitar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         btnQuitar.setFocusPainted(false);
-        btnQuitar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnQuitarActionPerformed(evt);
-            }
-        });
+        btnQuitar.addActionListener(this::btnQuitarActionPerformed);
         pnlReceta.add(btnQuitar, new org.netbeans.lib.awtextra.AbsoluteConstraints(468, 58, 36, 28));
 
         scrReceta.setBorder(javax.swing.BorderFactory.createLineBorder(Tema.BORDE));
@@ -418,7 +437,6 @@ public class PnlProductos extends javax.swing.JPanel {
         tblReceta.setRowHeight(26);
         tblReceta.setSelectionBackground(Tema.ACENTO_CLARO);
         tblReceta.setSelectionForeground(Tema.TEXTO);
-        tblReceta.setShowVerticalLines(false);
         scrReceta.setViewportView(tblReceta);
 
         pnlReceta.add(scrReceta, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 96, 488, 140));
@@ -448,7 +466,6 @@ public class PnlProductos extends javax.swing.JPanel {
         tblProductos.setRowHeight(26);
         tblProductos.setSelectionBackground(Tema.ACENTO_CLARO);
         tblProductos.setSelectionForeground(Tema.TEXTO);
-        tblProductos.setShowVerticalLines(false);
         tblProductos.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblProductosMouseClicked(evt);
@@ -481,11 +498,67 @@ public class PnlProductos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarActionPerformed
-        
+        double cantidad = leerDecimal(txtCantidad);
+
+        if (cmbInsumo.getSelectedIndex() == -1) {
+            JOptionPane.showMessageDialog(this, "No hay insumos activos para agregar",
+                    "Receta", JOptionPane.WARNING_MESSAGE);
+        } else if (cantidad <= 0) {
+            JOptionPane.showMessageDialog(this, "La cantidad debe ser un número mayor que 0",
+                    "Receta", JOptionPane.WARNING_MESSAGE);
+        } else {
+            int idInsumo = Integer.parseInt(cmbInsumo.getSelectedItem().toString().split(" - ")[0]);
+            ObjInsumo ins = misMetodos.buscarObjInsumo(idInsumo);
+
+            //-- ¿El insumo ya está en la receta?
+            int filaExistente = -1;
+            for (int i = 0; i < tblReceta.getRowCount(); i++) {
+                if (Integer.parseInt(tblReceta.getValueAt(i, 1).toString()) == idInsumo) {
+                    filaExistente = i;
+                    break;
+                }
+            }
+
+            if (filaExistente == -1) {
+                //-- No está: renglón nuevo, con la línea siguiente
+                Object[] fila = {
+                    tblReceta.getRowCount() + 1,
+                    idInsumo,
+                    ins.getDescripcion(),
+                    cantidad,
+                    ins.getNombreUnidad()
+                };
+                modeloReceta().addRow(fila);
+            } else {
+                //-- Ya está: preguntar si se suma
+                double actual = Double.parseDouble(tblReceta.getValueAt(filaExistente, 3).toString());
+                int respuesta = JOptionPane.showConfirmDialog(this,
+                        "\"" + ins.getDescripcion() + "\" ya está en la receta (" + actual + " " + ins.getNombreUnidad() + ").\n"
+                        + "¿Desea sumarle " + cantidad + "? (quedaría en " + (actual + cantidad) + ")",
+                        "Receta", JOptionPane.YES_NO_OPTION);
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    modeloReceta().setValueAt(actual + cantidad, filaExistente, 3);
+                }
+            }
+            txtCantidad.setText("");
+            mostrarCostoBorrador();
+        }
     }//GEN-LAST:event_btnAgregarActionPerformed
 
     private void btnQuitarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuitarActionPerformed
-        
+        int fila = tblReceta.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione en la tabla el renglón que desea quitar",
+                    "Receta", JOptionPane.WARNING_MESSAGE);
+        } else {
+            modeloReceta().removeRow(fila);
+
+            //-- Volver a numerar las líneas: 1, 2, 3...
+            for (int i = 0; i < tblReceta.getRowCount(); i++) {
+                modeloReceta().setValueAt(i + 1, i, 0);
+            }
+            mostrarCostoBorrador();
+        }
     }//GEN-LAST:event_btnQuitarActionPerformed
 
     private void tblProductosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblProductosMouseClicked
@@ -493,6 +566,10 @@ public class PnlProductos extends javax.swing.JPanel {
         int id = Integer.parseInt(tblProductos.getValueAt(fila, 0).toString());
         cargarProducto(misMetodos.buscarObjProducto(id));
     }//GEN-LAST:event_tblProductosMouseClicked
+
+    private void txtPrecioFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtPrecioFocusLost
+        mostrarCostoBorrador();
+    }//GEN-LAST:event_txtPrecioFocusLost
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAgregar;

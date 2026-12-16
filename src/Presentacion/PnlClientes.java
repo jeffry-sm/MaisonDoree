@@ -37,7 +37,7 @@ public class PnlClientes extends javax.swing.JPanel {
         tblClientes.getColumnModel().getColumn(4).setPreferredWidth(58);    //-- Estado
     }
 
-    //-- Llena la tabla con los productos y actualiza el contador
+    //-- Llena la tabla con los clientes y actualiza el contador
      private void mostrarTabla() {
         tblClientes.setModel(almacen.mostrarClientes());
         ajustarColumnas();
@@ -45,7 +45,7 @@ public class PnlClientes extends javax.swing.JPanel {
         int total = tblClientes.getRowCount();
         int activos = 0;
         for (int i = 0; i < total; i++) {
-            if (tblClientes.getValueAt(i, 5).equals("Activo")) {
+            if (tblClientes.getValueAt(i, 4).equals("Activo")) {
                 activos++;
             }
         }
