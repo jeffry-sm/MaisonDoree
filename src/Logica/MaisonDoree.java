@@ -26,6 +26,8 @@ public class MaisonDoree {
         arch.crearArchivos("Insumos");
         arch.crearArchivos("Productos");
         arch.crearArchivos("Recetas"); 
+        arch.crearArchivos("Ingresos");
+        arch.crearArchivos("DetalleIngresos");
     }
 
     //-- Carga en las listas lo que hay en los archivos
@@ -38,6 +40,8 @@ public class MaisonDoree {
         arch.leerInsumos();
         arch.leerProductos();      
         arch.leerRecetas();        
+        arch.leerIngresos();  
+        arch.leerDetalleIngresos();
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar
