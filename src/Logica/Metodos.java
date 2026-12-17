@@ -8,6 +8,8 @@ import Datos.ObjMesa;
 import Datos.ObjInsumo;
 import Datos.ObjProducto;
 import Datos.ObjReceta;
+import Datos.ObjIngreso;
+import Datos.ObjDetalleIngreso;
 import java.util.ArrayList;
 
 /**
@@ -412,6 +414,124 @@ public class Metodos {
             }
         }
         return esta;
+    }
+    
+    //------------------------ INGRESOS -------------------------------
+    
+    //-- Devuelve el id que le corresponde a un ingreso nuevo
+    public int siguienteIngreso() {
+        int mayor = 0;
+        ArrayList<ObjIngreso> misIngresos = almacen.listarIngresos();
+        for (int i = 0; i < misIngresos.size(); i++) {
+            if (misIngresos.get(i).getId() > mayor) {
+                mayor = misIngresos.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+    
+    //-- Devuelve la POSICIÓN del Ingreso en la lista, o -1 si no existe
+    public int buscarIngreso(int id) {
+        int resultado = -1;
+        ArrayList<ObjIngreso> misIngresos = almacen.listarIngresos();
+        for (int i = 0; i < misIngresos.size(); i++) {
+            if (misIngresos.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Devuelve el Ingreso con ese id, o null si no existe
+    public ObjIngreso buscarObjIngreso(int id) {
+        ObjIngreso resultado = null;
+        ArrayList<ObjIngreso> misIngresos = almacen.listarIngresos();
+        for (int i = 0; i < misIngresos.size(); i++) {
+            if (misIngresos.get(i).getId() == id) {
+                resultado = misIngresos.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Suma una compra a la existencia del insumo y recalcula su costo promedio
+    public void sumarAlInventario(int idInsumo, double cantidad, double costoCompra) {
+        int indice = buscarInsumo(idInsumo);
+        ObjInsumo ins = buscarObjInsumo(idInsumo);
+        if (ins != null) {
+            double existenciaNueva = ins.getExistencia() + cantidad;
+            double costoNuevo = (ins.getExistencia() * ins.getCosto() + cantidad * costoCompra)
+                                / existenciaNueva;
+
+            ObjInsumo actualizado = new ObjInsumo(ins.getId(), ins.getCodigo(),
+                    ins.getDescripcion(), ins.getMarca(), ins.getUnidad(),
+                    costoNuevo, existenciaNueva,              //-- Solo cambian estos dos
+                    ins.getMinimo(), ins.getEstado());
+            almacen.editarInsumo(indice, actualizado);
+        }
+    }
+    
+    //-- Suma al inventario todos los renglones de un ingreso
+    public void aplicarIngreso(int idIngreso) {
+        ArrayList<ObjDetalleIngreso> misDetalles = almacen.listarDetalleIngresos();
+        for (int i = 0; i < misDetalles.size(); i++) {
+            ObjDetalleIngreso det = misDetalles.get(i);
+            if (det.getIdIngreso() == idIngreso) {
+                sumarAlInventario(det.getIdInsumo(), det.getCantidad(), det.getCosto());
+            }
+        }
+    }
+    
+    //-- Revisa si se puede anular un ingreso. Devuelve "" si se puede,
+    //-- o el motivo por el que no (para mostrarlo al usuario)
+    public String validarAnulacion(int idIngreso) {
+        String motivo = "";
+        ArrayList<ObjDetalleIngreso> misDetalles = almacen.listarDetalleIngresos();
+        for (int i = 0; i < misDetalles.size(); i++) {
+            ObjDetalleIngreso det = misDetalles.get(i);
+            if (det.getIdIngreso() == idIngreso) {
+                ObjInsumo ins = buscarObjInsumo(det.getIdInsumo());
+                if (ins != null && ins.getExistencia() < det.getCantidad()) {
+                    motivo = "La existencia de " + ins.getDescripcion() + " ("
+                            + String.format("%.2f", ins.getExistencia()) + " " + ins.getNombreUnidad()
+                            + ") es menor que la cantidad de este ingreso ("
+                            + String.format("%.2f", det.getCantidad()) + " " + ins.getNombreUnidad()
+                            + ").\nParte de esta compra ya se usó.";
+                    break;
+                }
+            }
+        }
+        return motivo;
+    }
+    
+    //-- Anula un ingreso: resta sus cantidades del inventario y lo marca como Anulado
+    //-- (antes hay que comprobar con validarAnulacion que se pueda)
+    public void anularIngreso(int idIngreso) {
+        ArrayList<ObjDetalleIngreso> misDetalles = almacen.listarDetalleIngresos();
+        for (int i = 0; i < misDetalles.size(); i++) {
+            ObjDetalleIngreso det = misDetalles.get(i);
+            if (det.getIdIngreso() == idIngreso) {
+                int indice = buscarInsumo(det.getIdInsumo());
+                ObjInsumo ins = buscarObjInsumo(det.getIdInsumo());
+                if (ins != null) {
+                    ObjInsumo actualizado = new ObjInsumo(ins.getId(), ins.getCodigo(),
+                            ins.getDescripcion(), ins.getMarca(), ins.getUnidad(),
+                            ins.getCosto(),                                   //-- El costo se mantiene
+                            ins.getExistencia() - det.getCantidad(),          //-- Se resta
+                            ins.getMinimo(), ins.getEstado());
+                    almacen.editarInsumo(indice, actualizado);
+                }
+            }
+        }
+
+        //-- Marcar el ingreso como Anulado (estado 1)
+        int indiceIngreso = buscarIngreso(idIngreso);
+        ObjIngreso ing = buscarObjIngreso(idIngreso);
+        ObjIngreso anulado = new ObjIngreso(ing.getId(), ing.getFecha(), ing.getProveedor(),
+                ing.getFactura(), ing.getIdUsuario(), 1);
+        almacen.editarIngreso(indiceIngreso, anulado);
     }
     
 }
