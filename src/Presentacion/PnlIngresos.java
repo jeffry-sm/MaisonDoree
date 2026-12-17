@@ -518,11 +518,83 @@ public class PnlIngresos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        String proveedor = txtProveedor.getText().trim();
+        String factura = txtFactura.getText().trim();
+        Date fecha = dtpFecha.getDate();
+
+        if (fecha == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione la fecha del ingreso",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (fecha.after(new Date())) {
+            JOptionPane.showMessageDialog(this, "La fecha no puede ser posterior a hoy",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (proveedor.equals("") || factura.equals("")) {
+            JOptionPane.showMessageDialog(this, "Complete el proveedor y el número de factura",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if ((proveedor + factura).contains(";")) {
+            JOptionPane.showMessageDialog(this, "Los datos no pueden contener punto y coma (;)",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else if (tblDetalle.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Agregue al menos un insumo al ingreso",
+                    "Guardar", JOptionPane.WARNING_MESSAGE);
+        } else {
+            int respuesta = JOptionPane.showConfirmDialog(this,
+                    "Se registrará la compra por " + lblTotal.getText() + " y aumentará la existencia de "
+                    + tblDetalle.getRowCount() + " insumo(s).\n"
+                    + "Un ingreso guardado no se puede modificar. ¿Desea continuar?",
+                    "Guardar ingreso", JOptionPane.YES_NO_OPTION);
+
+            if (respuesta == JOptionPane.YES_OPTION) {
+                //-- 3. El maestro
+                int id = misMetodos.siguienteIngreso();
+                ObjIngreso ing = new ObjIngreso(id, fecha, proveedor, factura, usuario.getId(), 0);
+                almacen.agregarIngreso(ing);
+
+                //-- 4. Los renglones
+                for (int fila = 0; fila < tblDetalle.getRowCount(); fila++) {
+                    int idInsumo = Integer.parseInt(tblDetalle.getValueAt(fila, 1).toString());
+                    double cantidad = Double.parseDouble(tblDetalle.getValueAt(fila, 3).toString());
+                    double costo = Double.parseDouble(tblDetalle.getValueAt(fila, 5).toString());
+                    almacen.agregarDetalleIngreso(new ObjDetalleIngreso(id, fila + 1, idInsumo, cantidad, costo));
+                }
+
+                //-- 5. Subir la existencia (con costo promedio)
+                misMetodos.aplicarIngreso(id);
+
+                //-- 6. Los tres archivos
+                arch.escribeIngresos();
+                arch.escribeDetalleIngresos();
+                arch.escribeInsumos();
+
+                mostrarTabla();
+                nuevo();
+                JOptionPane.showMessageDialog(this, "Ingreso #" + id + " registrado",
+                        "Guardar ingreso", JOptionPane.INFORMATION_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnAnularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnularActionPerformed
-        
+        int id = Integer.parseInt(txtId.getText().trim());
+        String motivo = misMetodos.validarAnulacion(id);
+
+        if (!motivo.equals("")) {
+            JOptionPane.showMessageDialog(this, "No se puede anular el ingreso #" + id + ":\n" + motivo,
+                    "Anular", JOptionPane.WARNING_MESSAGE);
+        } else {
+            int respuesta = JOptionPane.showConfirmDialog(this,
+                    "Se anulará el ingreso #" + id + " y se restarán sus cantidades de la existencia.\n"
+                    + "Esta acción no se puede deshacer. ¿Desea continuar?",
+                    "Anular ingreso", JOptionPane.YES_NO_OPTION);
+
+            if (respuesta == JOptionPane.YES_OPTION) {
+                misMetodos.anularIngreso(id);
+                arch.escribeIngresos();                 //-- Cambió el estado
+                arch.escribeInsumos();                  //-- Cambió la existencia
+                mostrarTabla();
+                cargarIngreso(misMetodos.buscarObjIngreso(id));     //-- Se ve como "Anulado"
+            }
+        }
     }//GEN-LAST:event_btnAnularActionPerformed
 
     private void btnNuevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoActionPerformed
