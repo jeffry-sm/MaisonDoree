@@ -10,6 +10,8 @@ import java.io.FileWriter;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.text.ParseException;
 
 /**
  * Lectura y escritura de los archivos de texto del sistema Maison Dorée.
@@ -446,6 +448,125 @@ public class Archivos {
                             Double.parseDouble(segmento[3])     //-- cantidad
                     );
                     almacen.agregarReceta(rec);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //------------------------ INGRESOS -------------------------------
+
+    //-- Reescribe Ingresos.txt con todos los ingresos
+    public void escribeIngresos() {
+        limpiarArchivos("Ingresos");
+        try {
+            FileWriter escritor = new FileWriter("Ingresos.txt", true);
+            SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+            ArrayList<ObjIngreso> miLista = almacen.listarIngresos();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjIngreso ing = miLista.get(i);
+                String linea = ing.getId() + ";" +
+                               formato.format(ing.getFecha()) + ";" +      //-- Date → texto
+                               ing.getProveedor() + ";" +
+                               ing.getFactura() + ";" +
+                               ing.getIdUsuario() + ";" +
+                               ing.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Ingresos.txt y carga cada línea en la lista
+    public void leerIngresos() {
+        try {
+            FileReader miArchivo = new FileReader("Ingresos.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {                  //-- Ignora líneas vacías
+                    ObjIngreso ing = new ObjIngreso(
+                            Integer.parseInt(segmento[0]),      //-- id
+                            formato.parse(segmento[1]),         //-- fecha (texto → Date)
+                            segmento[2],                        //-- proveedor
+                            segmento[3],                        //-- factura
+                            Integer.parseInt(segmento[4]),      //-- idUsuario
+                            Integer.parseInt(segmento[5])       //-- estado
+                    );
+                    almacen.agregarIngreso(ing);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        } catch (ParseException ex) {
+            JOptionPane.showMessageDialog(null, "Fecha inválida en Ingresos.txt: " + ex.getMessage(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //------------------------ DETALLE DE INGRESOS ------------------------
+    
+    //-- Reescribe DetalleIngresos.txt con todos los renglones de todos los ingresos  
+    public void escribeDetalleIngresos() {
+        limpiarArchivos("DetalleIngresos");
+        try {
+            FileWriter escritor = new FileWriter("DetalleIngresos.txt", true);
+            ArrayList<ObjDetalleIngreso> miLista = almacen.listarDetalleIngresos();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjDetalleIngreso det = miLista.get(i);
+                String linea = det.getIdIngreso() + ";" +
+                               det.getIdLinea()  + ";" +
+                               det.getIdInsumo() + ";" +
+                               det.getCantidad() + ";" +
+                               det.getCosto()    + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee DetalleIngresos.txt y carga cada línea en la lista
+    public void leerDetalleIngresos() {
+        try {
+            FileReader miArchivo = new FileReader("DetalleIngresos.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {                  //-- Ignora líneas vacías
+                    ObjDetalleIngreso det = new ObjDetalleIngreso(
+                            Integer.parseInt(segmento[0]),      //-- idIngreso
+                            Integer.parseInt(segmento[1]),      //-- idLinea
+                            Integer.parseInt(segmento[2]),      //-- idInsumo
+                            Double.parseDouble(segmento[3]),    //-- cantidad
+                            Double.parseDouble(segmento[4])     //-- costo
+                    );
+                    almacen.agregarDetalleIngreso(det);
                 }
                 linea = lector.readLine();
             }
