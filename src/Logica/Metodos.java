@@ -10,6 +10,7 @@ import Datos.ObjProducto;
 import Datos.ObjReceta;
 import Datos.ObjIngreso;
 import Datos.ObjDetalleIngreso;
+import Datos.ObjCaja;
 import java.util.ArrayList;
 
 /**
@@ -532,6 +533,60 @@ public class Metodos {
         ObjIngreso anulado = new ObjIngreso(ing.getId(), ing.getFecha(), ing.getProveedor(),
                 ing.getFactura(), ing.getIdUsuario(), 1);
         almacen.editarIngreso(indiceIngreso, anulado);
+    }
+    
+    //------------------------ CAJAS -------------------------------
+
+    //-- Devuelve el id que le corresponde a una caja nueva
+    public int siguienteCaja() {
+        int mayor = 0;
+        ArrayList<ObjCaja> misCajas = almacen.listarCajas();
+        for (int i = 0; i < misCajas.size(); i++) {
+            if (misCajas.get(i).getId() > mayor) {
+                mayor = misCajas.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+
+    //-- Devuelve la POSICIÓN de la caja en la lista, o -1 si no existe
+    public int buscarCaja(int id) {
+        int resultado = -1;
+        ArrayList<ObjCaja> misCajas = almacen.listarCajas();
+        for (int i = 0; i < misCajas.size(); i++) {
+            if (misCajas.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+
+    //-- Devuelve la caja con ese id, o null si no existe
+    public ObjCaja buscarObjCaja(int id) {
+        ObjCaja resultado = null;
+        ArrayList<ObjCaja> misCajas = almacen.listarCajas();
+        for (int i = 0; i < misCajas.size(); i++) {
+            if (misCajas.get(i).getId() == id) {
+                resultado = misCajas.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- ¿Otra caja (con distinto id) ya tiene ese nombre?
+    public boolean existeNombreCaja(String nombre, int id) {
+        boolean existe = false;
+        ArrayList<ObjCaja> misCajas = almacen.listarCajas();
+        for (int i = 0; i < misCajas.size(); i++) {
+            if (misCajas.get(i).getNombre().equalsIgnoreCase(nombre)
+                    && misCajas.get(i).getId() != id) {
+                existe = true;
+                break;
+            }
+        }
+        return existe;
     }
     
 }
