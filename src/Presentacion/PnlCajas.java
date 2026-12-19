@@ -360,9 +360,11 @@ public class PnlCajas extends javax.swing.JPanel {
                 if (indice == -1) {
                     JOptionPane.showMessageDialog(this, "No existe una caja con el Id " + id,
                             "Borrar", JOptionPane.WARNING_MESSAGE);
-                }
-                //-- PENDIENTE: no borrar si la caja tiene turnos registrados (cuando existan los turnos)
-                else {
+                } else if (misMetodos.cajaTieneTurnos(id)) {
+                    JOptionPane.showMessageDialog(this, "No se puede borrar la caja: tiene turnos registrados.\n"
+                            + "Márquela como Inactiva para que no se pueda volver a abrir.",
+                            "Borrar", JOptionPane.WARNING_MESSAGE);
+                } else {
                     int respuesta = JOptionPane.showConfirmDialog(this,
                             "¿Desea borrar la caja " + txtNombre.getText() + "?",
                             "Borrar", JOptionPane.YES_NO_OPTION);
