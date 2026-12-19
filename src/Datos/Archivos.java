@@ -577,5 +577,59 @@ public class Archivos {
                     "Atención", JOptionPane.ERROR_MESSAGE);
         }
     }
-          
+    
+    //------------------------ CAJAS -------------------------------
+
+    //-- Reescribe Cajas.txt con el contenido actual de la lista
+    public void escribeCajas() {
+        limpiarArchivos("CajaS");
+        try {
+            FileWriter escritor = new FileWriter("Cajas.txt", true);
+            ArrayList<ObjCaja> miLista = almacen.listarCajas();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjCaja caj = miLista.get(i);
+                String linea = caj.getId() + ";" +
+                               caj.getNombre() + ";" +
+                               caj.getUbicacion() + ";" +
+                               caj.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Cajas.txt y carga cada línea en la lista
+    public void leerCajas() {
+        try {
+            FileReader miArchivo = new FileReader("Cajas.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {              //-- Ignora líneas vacías
+                    ObjCaja caj = new ObjCaja(
+                            Integer.parseInt(segmento[0]),  //-- id
+                            segmento[1],                    //-- nombre
+                            segmento[2],                    //-- Ubicación
+                            Integer.parseInt(segmento[3])   //-- estado
+                    );
+                    almacen.agregarCaja(caj);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+      
     }

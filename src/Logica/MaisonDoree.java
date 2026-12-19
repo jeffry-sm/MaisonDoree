@@ -4,6 +4,7 @@ import Datos.Archivos;
 import Datos.Estructuras;
 import Datos.ObjUsuario;
 import Datos.ObjCliente;
+import Datos.ObjCaja;
 import Presentacion.FrmLogin;
 
 /**
@@ -28,6 +29,7 @@ public class MaisonDoree {
         arch.crearArchivos("Recetas"); 
         arch.crearArchivos("Ingresos");
         arch.crearArchivos("DetalleIngresos");
+        arch.crearArchivos("Cajas");
     }
 
     //-- Carga en las listas lo que hay en los archivos
@@ -42,6 +44,7 @@ public class MaisonDoree {
         arch.leerRecetas();        
         arch.leerIngresos();  
         arch.leerDetalleIngresos();
+        arch.leerCajas();
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar
@@ -64,11 +67,23 @@ public class MaisonDoree {
         }
     }
     
+    //-- Si no hay cajas, crea la "Caja principal": sin al menos una caja
+    //-- no se puede abrir un turno, y sin turno no se puede facturar
+    public static void cajaInicial() {
+        if (almacen.listarCajas().isEmpty()) {
+            ObjCaja principal = new ObjCaja(1, "Caja principal", "Entrada", 0); 
+            
+            almacen.agregarCaja(principal);
+            arch.escribeCajas();
+        }
+    }
+    
     public static void main(String[] args) {
         crearArchivos();
         llenarListas();
         usuarioInicial();
         clienteInicial();
+        cajaInicial();
 
         FrmLogin login = new FrmLogin();
         login.setVisible(true);
