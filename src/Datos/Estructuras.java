@@ -24,6 +24,7 @@ public class Estructuras {
     static ArrayList<ObjIngreso> listaIngresos = new ArrayList<>();
     static ArrayList<ObjDetalleIngreso> listaDetalleIngresos = new ArrayList<>();
     static ArrayList<ObjCaja> listaCajas = new ArrayList<>();
+    static ArrayList<ObjTurnoCaja> listaTurnos = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -471,6 +472,97 @@ public class Estructuras {
         for (int i = 0; i < listaCajas.size(); i++) {
             if (listaCajas.get(i).getEstado() == 0) {
                 modelo.addElement(listaCajas.get(i).getId() + " - " + listaCajas.get(i).getNombre());
+            }
+        }
+        return modelo;
+    }
+    
+    //------------------------ TURNOS DE CAJA -------------------------------
+
+    public void agregarTurno(ObjTurnoCaja miTurno) {
+        listaTurnos.add(miTurno);
+    }
+
+    public void editarTurno(int indice, ObjTurnoCaja miTurno) {
+        listaTurnos.set(indice, miTurno);              //-- Solo para cerrarlo
+    }
+
+    public ArrayList<ObjTurnoCaja> listarTurnos() {
+        return new ArrayList<>(listaTurnos);
+    }
+    
+    //-- Nombre de la caja con ese id (uso interno para las tablas)
+    private String nombreCaja(int idCaja) {
+        String nombre = "(caja borrada)";
+        for (int i = 0; i < listaCajas.size(); i++) {
+            if (listaCajas.get(i).getId() == idCaja) {
+                nombre = listaCajas.get(i).getNombre();
+                break;
+            }
+        }
+        return nombre;
+    }
+    
+    //-- Nombre del usuario con ese id (uso interno para las tablas)
+    private String nombreUsuario(int idUsuario) {
+        String nombre = "(usuario borrado)";
+        for (int i = 0; i < listaUsuarios.size(); i++) {
+            if (listaUsuarios.get(i).getId() == idUsuario) {
+                nombre = listaUsuarios.get(i).getNombre() + " " + listaUsuarios.get(i).getApellidos();
+                break;
+            }
+        }
+        return nombre;
+    }
+    
+    public DefaultTableModel mostrarTurnos() {
+        String[] titulos = {"Id", "Caja", "Cajero", "Apertura", "Cierre", "Diferencia", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+
+        for (int i = listaTurnos.size() - 1; i >= 0; i--) {          //-- Del más reciente al más viejo
+            ObjTurnoCaja tur = listaTurnos.get(i);
+
+            String cierre = "—";
+            String diferencia = "—";
+            if (tur.getFechaCierre() != null) {                     //-- Solo si ya está cerrado
+                cierre = formato.format(tur.getFechaCierre());
+                diferencia = "₡" + String.format("%.2f", tur.getDiferencia());
+            }
+
+            Object[] fila = {
+                tur.getId(),
+                nombreCaja(tur.getIdCaja()),
+                nombreUsuario(tur.getIdUsuario()),
+                formato.format(tur.getFechaApertura()),
+                cierre,
+                diferencia,
+                tur.getNombreEstado()
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
+    
+    //-- ¿La caja tiene un turno abierto ahora mismo?
+    private boolean cajaOcupada(int idCaja) {
+        boolean ocupada = false;
+        for (int i = 0; i < listaTurnos.size(); i++) {
+            if (listaTurnos.get(i).getIdCaja() == idCaja && listaTurnos.get(i).getEstado() == 0) {
+                ocupada = true;
+                break;
+            }
+        }
+        return ocupada;
+    }
+
+    //-- Cajas que se pueden abrir: activas y sin un turno abierto ("id - nombre")
+    public DefaultComboBoxModel<String> mostrarCajasDisponibles() {
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (int i = 0; i < listaCajas.size(); i++) {
+            ObjCaja caj = listaCajas.get(i);
+            if (caj.getEstado() == 0 && !cajaOcupada(caj.getId())) {
+                modelo.addElement(caj.getId() + " - " + caj.getNombre());
             }
         }
         return modelo;
