@@ -11,6 +11,8 @@ import Datos.ObjReceta;
 import Datos.ObjIngreso;
 import Datos.ObjDetalleIngreso;
 import Datos.ObjCaja;
+import Datos.ObjTurnoCaja;
+import java.util.Date;
 import java.util.ArrayList;
 
 /**
@@ -589,4 +591,111 @@ public class Metodos {
         return existe;
     }
     
+    //-- ¿La caja tiene algún turno registrado (abierto o cerrado)?
+    public boolean cajaTieneTurnos(int idCaja) {
+        boolean tiene = false;
+        ArrayList<ObjTurnoCaja> misTurnos = almacen.listarTurnos();
+        for (int i = 0; i < misTurnos.size(); i++) {
+            if (misTurnos.get(i).getIdCaja() == idCaja) {
+                tiene = true;
+                break;
+            }
+        }
+        return tiene;
+    }
+    
+    //------------------------ TURNOS DE CAJA -------------------------------
+    
+    //-- Devuelve el id que le corresponde a un turno nuevo
+    public int siguienteTurno() {
+        int mayor = 0;
+        ArrayList<ObjTurnoCaja> misTurnos = almacen.listarTurnos();
+        for (int i = 0; i < misTurnos.size(); i++) {
+            if (misTurnos.get(i).getId() > mayor) {
+                mayor = misTurnos.get(i).getId();
+            }
+        }
+        return mayor + 1;
+    }
+    
+    //-- Devuelve la posición del turno en la lista, o -1 si no existe
+    public int buscarTurno(int id) {
+        int resultado = -1;
+        ArrayList<ObjTurnoCaja> misTurnos = almacen.listarTurnos();
+        for (int i = 0; i < misTurnos.size(); i++) {
+            if (misTurnos.get(i).getId() == id) {
+                resultado = i;
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Devuelve el turno con ese id, o null si no existe
+    public ObjTurnoCaja buscarObjTurno(int id) {
+        ObjTurnoCaja resultado = null;
+        ArrayList<ObjTurnoCaja> misTurnos = almacen.listarTurnos();
+        for (int i = 0; i < misTurnos.size(); i++) {
+            if (misTurnos.get(i).getId() == id) {
+                resultado = misTurnos.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Devuelve el turno ABIERTO de ese usuario, o null si no tiene caja abierta
+    public ObjTurnoCaja turnoAbiertoDe(int idUsuario) {
+        ObjTurnoCaja resultado = null;
+        ArrayList<ObjTurnoCaja> misTurnos = almacen.listarTurnos();
+        for (int i = 0; i < misTurnos.size(); i++) {
+            if (misTurnos.get(i).getIdUsuario() == idUsuario && misTurnos.get(i).getEstado() == 0) {
+                resultado = misTurnos.get(i);
+                break;
+            }
+        }
+        return resultado;
+    }
+    
+    //-- Suma las ventas de un turno con un medio de pago (0 Efectivo · 1 Tarjeta · 2 SINPE Móvil)
+    public double ventasDelTurno(int idTurno, int medioPago) {
+        double total = 0;
+        //-- PENDIENTE: sumar las facturas de este turno con este medio de pago (cuando exista Facturar)
+        return total;
+    }
+
+    //-- Efectivo que DEBERÍA haber en la caja: fondo inicial + ventas en efectivo
+    public double efectivoEsperado(int idTurno) {
+        double esperado = 0;
+        ObjTurnoCaja tur = buscarObjTurno(idTurno);
+        if (tur != null) {
+            esperado = tur.getFondoInicial() + ventasDelTurno(idTurno, 0);
+        }
+        return esperado;
+    }
+    
+    //-- Abre un turno: la caja queda ocupada por ese usuario desde este momento
+    public int abrirTurno(int idCaja, int idUsuario, double fondoInicial) {
+        int id = siguienteTurno();
+        ObjTurnoCaja tur = new ObjTurnoCaja(id, idCaja, idUsuario, new Date(), fondoInicial,
+                null, 0, 0, "-", 0);                   //-- Sin cierre, sin arqueo, abierto
+        almacen.agregarTurno(tur);
+        return id;
+    }
+
+    //-- Cierra un turno: congela el esperado, guarda lo contado y la hora de cierre
+    public void cerrarTurno(int idTurno, double efectivoContado, String observacion) {
+        int indice = buscarTurno(idTurno);
+        ObjTurnoCaja tur = buscarObjTurno(idTurno);
+        if (tur != null) {
+            ObjTurnoCaja cerrado = new ObjTurnoCaja(tur.getId(), tur.getIdCaja(), tur.getIdUsuario(),
+                    tur.getFechaApertura(), tur.getFondoInicial(),
+                    new Date(),                         //-- Hora de cierre: ahora
+                    efectivoEsperado(idTurno),          //-- Se congela en este momento
+                    efectivoContado, observacion,
+                    1);                                 //-- Cerrado
+            almacen.editarTurno(indice, cerrado);
+        }
+    }
+
 }
