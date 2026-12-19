@@ -583,7 +583,7 @@ public class Archivos {
 
     //-- Reescribe Cajas.txt con el contenido actual de la lista
     public void escribeCajas() {
-        limpiarArchivos("CajaS");
+        limpiarArchivos("Cajas");
         try {
             FileWriter escritor = new FileWriter("Cajas.txt", true);
             ArrayList<ObjCaja> miLista = almacen.listarCajas();

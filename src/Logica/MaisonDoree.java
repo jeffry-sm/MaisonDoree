@@ -40,7 +40,6 @@ public class MaisonDoree {
         arch.leerSalones();   
         arch.leerMesas(); 
         arch.leerInsumos();  
-        arch.leerInsumos();
         arch.leerProductos();      
         arch.leerRecetas();        
         arch.leerIngresos();  

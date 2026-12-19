@@ -53,7 +53,6 @@ public class PnlUbicacion extends javax.swing.JPanel {
     //-- Dibuja en el plano las mesas activas del salón elegido
     private void cargarMesas() {
         pnlPlano.removeAll();
-        pnlPlano.removeAll();
         total = 0;
         sinUbicar = 0;
         cambios = 0;
