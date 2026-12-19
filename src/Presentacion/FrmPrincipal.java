@@ -454,6 +454,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
     private void btnFacturarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFacturarActionPerformed
         seleccionarOpcion(btnFacturar, "Ventas › Facturar");
+        mostrarPanel(new PnlFacturar());
     }//GEN-LAST:event_btnFacturarActionPerformed
 
     private void btnCajasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCajasActionPerformed
