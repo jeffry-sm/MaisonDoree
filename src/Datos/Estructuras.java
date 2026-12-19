@@ -518,16 +518,22 @@ public class Estructuras {
     public DefaultTableModel mostrarTurnos() {
         String[] titulos = {"Id", "Caja", "Cajero", "Apertura", "Cierre", "Diferencia", "Estado"};
         DefaultTableModel modelo = new DefaultTableModel(null, titulos);
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yy HH:mm");
+        SimpleDateFormat soloHora = new SimpleDateFormat("HH:mm");
 
         for (int i = listaTurnos.size() - 1; i >= 0; i--) {          //-- Del más reciente al más viejo
             ObjTurnoCaja tur = listaTurnos.get(i);
 
             String cierre = "—";
             String diferencia = "—";
-            if (tur.getFechaCierre() != null) {                     //-- Solo si ya está cerrado
-                cierre = formato.format(tur.getFechaCierre());
-                diferencia = "₡" + String.format("%.2f", tur.getDiferencia());
+            if (tur.getFechaCierre() != null) {
+                cierre = soloHora.format(tur.getFechaCierre());
+                double dif = tur.getDiferencia();
+                if (dif < 0) {
+                    diferencia = "−₡" + String.format("%.2f", -dif);     //-- Faltante
+                } else {
+                    diferencia = "₡" + String.format("%.2f", dif);
+                }
             }
 
             Object[] fila = {
