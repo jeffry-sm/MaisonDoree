@@ -30,6 +30,7 @@ public class MaisonDoree {
         arch.crearArchivos("Ingresos");
         arch.crearArchivos("DetalleIngresos");
         arch.crearArchivos("Cajas");
+        arch.crearArchivos("Turnos");
     }
 
     //-- Carga en las listas lo que hay en los archivos
@@ -45,6 +46,7 @@ public class MaisonDoree {
         arch.leerIngresos();  
         arch.leerDetalleIngresos();
         arch.leerCajas();
+        arch.leerTurnos();          
     }
     
     //-- Si no hay usuarios, crea un administrador para poder entrar

@@ -12,6 +12,7 @@ import java.io.PrintWriter;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
+import java.util.Date;
 
 /**
  * Lectura y escritura de los archivos de texto del sistema Maison Dorée.
@@ -628,6 +629,88 @@ public class Archivos {
 
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //------------------------ TURNOS DE CAJA -------------------------------
+
+    //-- Reescribe Turnos.txt con todos los turnos
+    public void escribeTurnos() {
+        limpiarArchivos("Turnos");
+        try {
+            FileWriter escritor = new FileWriter("Turnos.txt", true);
+            SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+            ArrayList<ObjTurnoCaja> miLista = almacen.listarTurnos();
+
+            for (int i = 0; i < miLista.size(); i++) {
+                ObjTurnoCaja tur = miLista.get(i);
+
+                String cierre = "-";                                //-- Abierto: sin fecha de cierre
+                if (tur.getFechaCierre() != null) {
+                    cierre = formato.format(tur.getFechaCierre());
+                }
+
+                String linea = tur.getId() + ";" +
+                               tur.getIdCaja() + ";" +
+                               tur.getIdUsuario() + ";" +
+                               formato.format(tur.getFechaApertura()) + ";" +
+                               tur.getFondoInicial() + ";" +
+                               cierre + ";" +
+                               tur.getEfectivoEsperado() + ";" +
+                               tur.getEfectivoContado() + ";" +
+                               tur.getObservacion() + ";" +
+                               tur.getEstado() + ";\n";
+                escritor.write(linea);
+            }
+            escritor.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    //-- Lee Turnos.txt y carga cada línea en la lista
+    public void leerTurnos() {
+        try {
+            FileReader miArchivo = new FileReader("Turnos.txt");
+            BufferedReader lector = new BufferedReader(miArchivo);
+            SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+            String linea = lector.readLine();
+            String[] segmento;
+
+            while (linea != null) {
+                segmento = linea.split(";");
+                if (!segmento[0].equals("")) {                      //-- Ignora líneas vacías
+                    Date cierre = null;                             //-- "-" = todavía abierto
+                    if (!segmento[5].equals("-")) {
+                        cierre = formato.parse(segmento[5]);
+                    }
+
+                    ObjTurnoCaja tur = new ObjTurnoCaja(
+                            Integer.parseInt(segmento[0]),          //-- id
+                            Integer.parseInt(segmento[1]),          //-- idCaja
+                            Integer.parseInt(segmento[2]),          //-- idUsuario
+                            formato.parse(segmento[3]),             //-- fechaApertura
+                            Double.parseDouble(segmento[4]),        //-- fondoInicial
+                            cierre,                                 //-- fechaCierre (o null)
+                            Double.parseDouble(segmento[6]),        //-- efectivoEsperado
+                            Double.parseDouble(segmento[7]),        //-- efectivoContado
+                            segmento[8],                            //-- observacion
+                            Integer.parseInt(segmento[9])           //-- estado
+                    );
+                    almacen.agregarTurno(tur);
+                }
+                linea = lector.readLine();
+            }
+            lector.close();
+
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, ex.toString(),
+                    "Atención", JOptionPane.ERROR_MESSAGE);
+        } catch (ParseException ex) {
+            JOptionPane.showMessageDialog(null, "Fecha inválida en Turnos.txt: " + ex.getMessage(),
                     "Atención", JOptionPane.ERROR_MESSAGE);
         }
     }
