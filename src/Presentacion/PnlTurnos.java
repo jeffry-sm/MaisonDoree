@@ -149,6 +149,30 @@ public class PnlTurnos extends javax.swing.JPanel {
             txtContado.requestFocus();
         }
     }
+    
+    //-- Calcula la diferencia entre lo contado y lo esperado, y la pinta según el resultado
+    private void calcularDiferencia() {
+        double contado = leerDecimal(txtContado);
+
+        if (contado < 0) {                                      //-- Vacío o no es número
+            lblDiferenciaValor.setText("—");
+            lblDiferenciaValor.setForeground(Tema.NEUTRO);
+        } else {
+            double esperado = misMetodos.efectivoEsperado(turnoActual.getId());
+            double diferencia = contado - esperado;
+
+            if (Math.abs(diferencia) < 0.005) {
+                lblDiferenciaValor.setText("₡0.00 · Cuadra");
+                lblDiferenciaValor.setForeground(Tema.EXITO);
+            } else if (diferencia < 0) {
+                lblDiferenciaValor.setText("−" + dinero(-diferencia) + " · Faltante");
+                lblDiferenciaValor.setForeground(Tema.PELIGRO);
+            } else {
+                lblDiferenciaValor.setText("+" + dinero(diferencia) + " · Sobrante");
+                lblDiferenciaValor.setForeground(Tema.PRINCIPAL);
+            }
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -528,11 +552,51 @@ public class PnlTurnos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnAbrirActionPerformed
 
     private void txtContadoKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtContadoKeyReleased
-        //-- Pendiente
+        calcularDiferencia();
     }//GEN-LAST:event_txtContadoKeyReleased
 
     private void btnCerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarActionPerformed
-        //-- Pendiente
+        double contado = leerDecimal(txtContado);
+        String observacion = txtObservacion.getText().trim();
+
+        if (contado < 0) {
+            JOptionPane.showMessageDialog(this, "Digite el efectivo que contó en la caja",
+                    "Cerrar caja", JOptionPane.WARNING_MESSAGE);
+        } else if (observacion.contains(";")) {
+            JOptionPane.showMessageDialog(this, "La observación no puede contener punto y coma (;)",
+                    "Cerrar caja", JOptionPane.WARNING_MESSAGE);
+        } else {
+            double esperado = misMetodos.efectivoEsperado(turnoActual.getId());
+            double diferencia = contado - esperado;
+            boolean hayDiferencia = Math.abs(diferencia) >= 0.005;
+
+            if (hayDiferencia && observacion.equals("")) {
+                JOptionPane.showMessageDialog(this, "Hay una diferencia de " + lblDiferenciaValor.getText() + ".\n"
+                        + "Escriba en la observación la razón antes de cerrar.",
+                        "Cerrar caja", JOptionPane.WARNING_MESSAGE);
+                txtObservacion.requestFocus();
+            } else {
+                if (observacion.equals("")) {
+                    observacion = "-";
+                }
+                int respuesta = JOptionPane.showConfirmDialog(this,
+                        "Efectivo esperado:  " + dinero(esperado) + "\n"
+                        + "Efectivo contado:   " + dinero(contado) + "\n"
+                        + "Diferencia:         " + lblDiferenciaValor.getText() + "\n\n"
+                        + "Un turno cerrado no se puede volver a abrir. ¿Desea cerrar la caja?",
+                        "Cerrar caja", JOptionPane.YES_NO_OPTION);
+
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    int id = turnoActual.getId();
+                    misMetodos.cerrarTurno(id, contado, observacion);
+                    arch.escribeTurnos();
+                    mostrarTabla();
+                    mostrarEstado();                    //-- Vuelve al estado 1
+                    JOptionPane.showMessageDialog(this, "Turno #" + id + " cerrado",
+                            "Cerrar caja", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        }
     }//GEN-LAST:event_btnCerrarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
