@@ -462,6 +462,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
     private void btnEdicionCajasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEdicionCajasActionPerformed
         seleccionarOpcion(btnEdicionCajas, "Ventas › Cajas › Edición de cajas");
+        mostrarPanel(new PnlCajas());
     }//GEN-LAST:event_btnEdicionCajasActionPerformed
 
     private void btnAperturaCierreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAperturaCierreActionPerformed
