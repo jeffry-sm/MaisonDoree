@@ -23,6 +23,7 @@ public class Estructuras {
     static ArrayList<ObjReceta> listaRecetas = new ArrayList<>();
     static ArrayList<ObjIngreso> listaIngresos = new ArrayList<>();
     static ArrayList<ObjDetalleIngreso> listaDetalleIngresos = new ArrayList<>();
+    static ArrayList<ObjCaja> listaCajas = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -423,6 +424,53 @@ public class Estructuras {
                     String.format("%.2f", det.getSubtotal())    //-- Solo se muestra
                 };
                 modelo.addRow(fila);
+            }
+        }
+        return modelo;
+    }
+    
+    
+    //------------------------ CAJAS -------------------------------
+
+    public void agregarCaja(ObjCaja miCaja) {
+        listaCajas.add(miCaja);
+    }
+
+    public void editarCaja(int indice, ObjCaja miCaja) {
+        listaCajas.set(indice, miCaja);
+    }
+
+    public void quitarCaja(int indice) {
+        listaCajas.remove(indice);
+    }
+
+    public ArrayList<ObjCaja> listarCajas() {
+        return new ArrayList<>(listaCajas);
+    }
+    
+    public DefaultTableModel mostrarCajas() {
+        String[] titulos = {"Id", "Nombre", "Ubicación", "Estado"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaCajas.size(); i++) {
+            ObjCaja caj = listaCajas.get(i);
+            Object[] fila = {
+                caj.getId(),
+                caj.getNombre(),
+                caj.getUbicacion(),
+                caj.getNombreEstado()
+            };
+            modelo.addRow(fila);
+        }
+        return modelo;
+    }
+    
+    //-- Arma las opciones del combo con las cajas activas ("id - nombre")
+    public DefaultComboBoxModel<String> mostrarCajasActivas() {
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (int i = 0; i < listaCajas.size(); i++) {
+            if (listaCajas.get(i).getEstado() == 0) {
+                modelo.addElement(listaCajas.get(i).getId() + " - " + listaCajas.get(i).getNombre());
             }
         }
         return modelo;
