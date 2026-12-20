@@ -25,6 +25,8 @@ public class Estructuras {
     static ArrayList<ObjDetalleIngreso> listaDetalleIngresos = new ArrayList<>();
     static ArrayList<ObjCaja> listaCajas = new ArrayList<>();
     static ArrayList<ObjTurnoCaja> listaTurnos = new ArrayList<>();
+    static ArrayList<ObjFactura> listaFacturas = new ArrayList<>();
+    static ArrayList<ObjDetalleFactura> listaDetalleFacturas = new ArrayList<>();
     
     
     //------------------------ USUARIOS -------------------------------
@@ -569,6 +571,97 @@ public class Estructuras {
             ObjCaja caj = listaCajas.get(i);
             if (caj.getEstado() == 0 && !cajaOcupada(caj.getId())) {
                 modelo.addElement(caj.getId() + " - " + caj.getNombre());
+            }
+        }
+        return modelo;
+    }
+    
+    //------------------------ FACTURAS -------------------------------
+
+    public void agregarFactura(ObjFactura miFactura) {
+        listaFacturas.add(miFactura);
+    }
+
+    public void editarFactura(int indice, ObjFactura miFactura) {
+        listaFacturas.set(indice, miFactura);          //-- Para cobrarla o anularla
+    }
+
+    public ArrayList<ObjFactura> listarFacturas() {
+        return new ArrayList<>(listaFacturas);
+    }
+
+    //------------------------ DETALLE DE FACTURAS -------------------------------
+
+    public void agregarDetalleFactura(ObjDetalleFactura miDetalle) {
+        listaDetalleFacturas.add(miDetalle);
+    }
+
+    public void editarDetalleFactura(int indice, ObjDetalleFactura miDetalle) {
+        listaDetalleFacturas.set(indice, miDetalle);   //-- Cambiar la cantidad o renumerar
+    }
+
+    public void quitarDetalleFactura(int indice) {
+        listaDetalleFacturas.remove(indice);           //-- Solo mientras la cuenta está abierta
+    }
+
+    public ArrayList<ObjDetalleFactura> listarDetalleFacturas() {
+        return new ArrayList<>(listaDetalleFacturas);
+    }
+    
+    //-- Nombre del producto con ese id (uso interno para las tablas)
+    private String nombreProducto(int idProducto) {
+        String nombre = "(producto borrado)";
+        for (int i = 0; i < listaProductos.size(); i++) {
+            if (listaProductos.get(i).getId() == idProducto) {
+                nombre = listaProductos.get(i).getNombre();
+                break;
+            }
+        }
+        return nombre;
+    }
+
+    //-- Arma la tabla con los renglones de UNA cuenta (el ticket)
+    public DefaultTableModel mostrarDetalleFactura(int idFactura) {
+        String[] titulos = {"Línea", "Cant", "Producto", "Precio", "Subtotal"};
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        for (int i = 0; i < listaDetalleFacturas.size(); i++) {
+            ObjDetalleFactura det = listaDetalleFacturas.get(i);
+            if (det.getIdFactura() == idFactura) {             //-- Solo los de esta cuenta
+                Object[] fila = {
+                    det.getIdLinea(),
+                    det.getCantidad(),
+                    nombreProducto(det.getIdProducto()),
+                    "₡" + String.format("%.2f", det.getPrecio()),
+                    "₡" + String.format("%.2f", det.getSubtotal())
+                };
+                modelo.addRow(fila);
+            }
+        }
+        return modelo;
+    }
+    
+    //-- Arma las opciones del combo con los clientes activos ("id - nombre")
+    public DefaultComboBoxModel<String> mostrarClientesActivos() {
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (int i = 0; i < listaClientes.size(); i++) {
+            if (listaClientes.get(i).getEstado() == 0) {
+                modelo.addElement(listaClientes.get(i).getId() + " - " +
+                                  listaClientes.get(i).getNombre());
+            }
+        }
+        return modelo;
+    }
+    
+    //-- Arma las opciones del combo con los productos activos de UNA categoría
+    //-- ("id - nombre · ₡precio"), para que el mesero vea el precio al elegir
+    public DefaultComboBoxModel<String> mostrarProductosActivos(int categoria) {
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        for (int i = 0; i < listaProductos.size(); i++) {
+            ObjProducto pro = listaProductos.get(i);
+            if (pro.getEstado() == 0 && pro.getCategoria() == categoria) {
+                modelo.addElement(pro.getId() + " - " + pro.getNombre()
+                        + " · ₡" + String.format("%.2f", pro.getPrecio()));
             }
         }
         return modelo;
